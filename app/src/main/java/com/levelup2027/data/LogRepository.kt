@@ -1,6 +1,9 @@
 package com.levelup2027.data
 
 import androidx.room.withTransaction
+import com.levelup2027.domain.DataSource
+import com.levelup2027.domain.HabitIds
+import com.levelup2027.domain.HabitStatus
 import com.levelup2027.domain.Level
 import com.levelup2027.domain.SleepXp
 import com.levelup2027.domain.XpEngine
@@ -22,7 +25,10 @@ class LogRepository(private val db: LevelUpDatabase, private val settings: Setti
         val current = settings.current()
         db.withTransaction {
             val record = dao.day(date) ?: DayRecord(date = date, capSnapshot = current.dailyCap)
-            dao.putDays(listOf(record.copy(bedMin = bedMin, wakeMin = wakeMin)))
+            val source = if (bedMin == null && wakeMin == null) null else DataSource.MANUAL
+            dao.putDays(
+                listOf(record.copy(bedMin = bedMin, wakeMin = wakeMin, sleepSource = source, sleepExternalId = null)),
+            )
             if (sleepHabit != null) {
                 val level = if (bedMin != null && wakeMin != null) {
                     SleepXp.level(SleepXp.durationMin(bedMin, wakeMin), current.sleepTargetMin)
@@ -32,6 +38,23 @@ class LogRepository(private val db: LevelUpDatabase, private val settings: Setti
                 write(date, sleepHabit, level, current.dailyCap)
             }
         }
+    }
+
+    /** Call inside a transaction. A saved run or strength session counts as Move. */
+    suspend fun logMoveIfMissing(date: Long, cap: Int) {
+        val move = db.planDao().allHabits()
+            .firstOrNull { it.id == HabitIds.MOVE && it.status != HabitStatus.ARCHIVED } ?: return
+        if (dao.log(date, move.id) == null) write(date, move, Level.NORMAL, cap)
+    }
+
+    /**
+     * Call inside a transaction, after imported sleep times were stored for [date]. Scores
+     * them like hand-entered ones.
+     */
+    suspend fun scoreSleep(date: Long, bedMin: Int, wakeMin: Int, targetMin: Int, cap: Int) {
+        val habit = db.planDao().allHabits()
+            .firstOrNull { it.id == HabitIds.SLEEP && it.status == HabitStatus.ACTIVE } ?: return
+        write(date, habit, SleepXp.level(SleepXp.durationMin(bedMin, wakeMin), targetMin), cap)
     }
 
     /** A new cap applies from today; earlier days keep theirs. */

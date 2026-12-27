@@ -11,29 +11,30 @@ import com.levelup2027.domain.RowChanges
 import com.levelup2027.domain.VersionedEdit
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.jsonObject
 
 /** Every change runs in one transaction and saves an undo snapshot first. */
 class PlanRepository(private val db: LevelUpDatabase, private val seedLoader: SeedLoader) {
     private val dao = db.planDao()
     private val undo = db.undoDao()
 
-    val plan: Flow<PlanData> = combine(
-        combine(dao.templates(), dao.blocks(), dao.assignments()) { t, b, a -> Triple(t, b, a) },
-        combine(dao.choices(), dao.overrides()) { c, o -> c to o },
-        dao.habits(),
-        dao.policies(),
-    ) { main, dated, habits, policies ->
-        PlanData(main.first, main.second, main.third, dated.first, dated.second, habits, policies)
-    }
+    /** A consistent snapshot of every plan table, re-read when any of them changes. */
+    val plan: Flow<PlanData> = db.invalidationTracker.createFlow(*PlanTableNames)
+        .map { db.withTransaction { db.readPlan() } }
+        .distinctUntilChanged()
 
     private fun newId(): String = UUID.randomUUID().toString()
 
-    private suspend fun edit(label: String, change: suspend (PlanData) -> Unit) {
+    /** Every plan change, from any screen, goes through here. */
+    suspend fun edit(label: String, change: suspend (PlanData) -> Unit) {
+        // Seeding first, so an undo snapshot never predates the new seed rows.
+        seedLoader.seedIfNeeded()
         db.withTransaction {
-            val before = dao.readPlan()
+            val before = db.readPlan()
             undo.insert(
                 UndoSnapshot(
                     label = label,
@@ -47,14 +48,24 @@ class PlanRepository(private val db: LevelUpDatabase, private val seedLoader: Se
     }
 
     /** Restores plan tables only; logs and day records are never touched. */
-    suspend fun undoLast(): Boolean = db.withTransaction {
-        val snapshot = undo.latest()
-        if (snapshot == null) {
-            false
-        } else {
-            dao.replacePlan(AppJson.decodeFromString<PlanData>(snapshot.planJson))
-            undo.delete(snapshot.id)
-            true
+    suspend fun undoLast(): Boolean {
+        seedLoader.seedIfNeeded()
+        return db.withTransaction {
+            val snapshot = undo.latest()
+            if (snapshot == null) {
+                false
+            } else {
+                val before = AppJson.decodeFromString<PlanData>(snapshot.planJson)
+                // A snapshot saved by the previous app version knows nothing of the newer
+                // tables; restoring it must not empty them.
+                if ("events" in AppJson.parseToJsonElement(snapshot.planJson).jsonObject) {
+                    db.replacePlan(before)
+                } else {
+                    dao.replaceCorePlan(before)
+                }
+                undo.delete(snapshot.id)
+                true
+            }
         }
     }
 
@@ -197,7 +208,7 @@ class PlanRepository(private val db: LevelUpDatabase, private val seedLoader: Se
 
     /** False when the template is still used by a weekday. */
     suspend fun archiveTemplate(template: DayTemplate, today: Long): Boolean {
-        val current = db.withTransaction { dao.readPlan() }
+        val current = db.withTransaction { dao.readCorePlan() }
         val inUse = (today..today + 6).any { date ->
             DayPlanner.templateId(date, current.copy(choices = emptyList())) == template.id
         }

@@ -18,6 +18,16 @@ data class BackupData(
     val logs: List<HabitLog>,
     val days: List<DayRecord>,
     val settings: AppSettings,
+    // Version 2. A version 1 file has none of these.
+    val runLogs: List<RunLog> = emptyList(),
+    val strengthSets: List<StrengthSet> = emptyList(),
+    val bodyMetrics: List<BodyMetric> = emptyList(),
+    val choreLogs: List<ChoreLog> = emptyList(),
+    val books: List<Book> = emptyList(),
+    val trips: List<Trip> = emptyList(),
+    val careerLogs: List<CareerLog> = emptyList(),
+    val reviews: List<Review> = emptyList(),
+    val badges: List<BadgeEarned> = emptyList(),
 )
 
 enum class BackupProblem { UNREADABLE, MALFORMED, NEWER_VERSION, BAD_VERSION, DUPLICATE, OUT_OF_RANGE, DANGLING, EMPTY }
@@ -29,7 +39,7 @@ sealed interface BackupResult {
 }
 
 object BackupCodec {
-    const val SCHEMA_VERSION = 1
+    const val SCHEMA_VERSION = 2
 
     private val json = Json { encodeDefaults = true }
 
@@ -66,7 +76,7 @@ object BackupCodec {
             "logs" to data.logs.map { it.date to it.habitId },
             "days" to data.days.map { it.date },
         )
-        keys.firstOrNull { (_, list) -> list.size != list.toSet().size }?.let {
+        (keys + newKeys(data)).firstOrNull { (_, list) -> list.size != list.toSet().size }?.let {
             return BackupResult.Rejected(BackupProblem.DUPLICATE, it.first)
         }
 
@@ -100,16 +110,50 @@ object BackupCodec {
                 s.usualWakeMin !in 0..1439 || s.commuteMin !in 0..300 -> "settings"
             else -> null
         }
-        if (bad != null) return BackupResult.Rejected(BackupProblem.OUT_OF_RANGE, bad)
+        val badRange = bad ?: BackupChecks.outOfRange(data)
+        if (badRange != null) return BackupResult.Rejected(BackupProblem.OUT_OF_RANGE, badRange)
 
         val templates = plan.templates.map { it.id }.toSet()
         val dangling = when {
             plan.blocks.any { it.templateId !in templates } -> "blocks"
             plan.assignments.any { it.templateId !in templates } -> "assignments"
             plan.choices.any { it.templateId !in templates } -> "choices"
-            else -> null
+            else -> BackupChecks.dangling(plan)
         }
         return dangling?.let { BackupResult.Rejected(BackupProblem.DANGLING, it) }
+    }
+
+    private fun newKeys(data: BackupData): List<Pair<String, List<Any>>> {
+        val plan = data.plan
+        return listOf(
+            "events" to plan.events.map { it.id },
+            "sessions" to plan.sessions.map { it.id },
+            "trainingBlocks" to plan.trainingBlocks.map { it.id },
+            "exercises" to plan.exercises.map { it.id },
+            "routines" to plan.routines.map { it.id },
+            "routineItems" to plan.routineItems.map { it.id },
+            "routineDays" to plan.routineDays.map { it.weekday to it.validFrom },
+            "roadmap" to plan.roadmap.map { it.id },
+            "challenges" to plan.challenges.map { it.id },
+            "rewards" to plan.rewards.map { it.id },
+            "visionItems" to plan.visionItems.map { it.id },
+            "chores" to plan.chores.map { it.id },
+            "meals" to plan.meals.map { it.id },
+            "mealPlan" to plan.mealPlan.map { it.weekday to it.slot },
+            "projects" to plan.projects.map { it.id },
+            "reminders" to plan.reminders.map { it.id },
+            "runLogs" to data.runLogs.map { it.id },
+            "runLogs" to data.runLogs.mapNotNull { it.externalId },
+            "strengthSets" to data.strengthSets.map { it.id },
+            "bodyMetrics" to data.bodyMetrics.map { it.id },
+            "bodyMetrics" to data.bodyMetrics.mapNotNull { it.externalId },
+            "choreLogs" to data.choreLogs.map { it.date to it.choreId },
+            "books" to data.books.map { it.id },
+            "trips" to data.trips.map { it.id },
+            "careerLogs" to data.careerLogs.map { it.id },
+            "reviews" to data.reviews.map { it.period to it.start },
+            "badges" to data.badges.map { it.badgeId },
+        )
     }
 
     private fun minutes(value: Int) = value in 0..2880

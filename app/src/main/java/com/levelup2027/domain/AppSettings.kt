@@ -13,6 +13,24 @@ data class AppSettings(
     val dismissedSuggestions: Set<String> = emptySet(),
     val lastBackupAt: Long? = null,
     val seeded: Boolean = false,
+    // Added with database version 2.
+    val seededV2: Boolean = false,
+    val progressionSuggestions: Boolean = true,
+    val lastHealthSyncAt: Long? = null,
+    val proteinMinG: Int = 90,
+    val proteinMaxG: Int = 110,
+    val surplusMinKcal: Int = 250,
+    val surplusMaxKcal: Int = 350,
+    /** Monthly reward budget; null until set. */
+    val rewardBudget: Int? = null,
+    // AI coach. API keys are never settings: they live only in the KeyVault.
+    val coachProvider: String = "CLAUDE",
+    val coachClaudeModel: String = "claude-opus-5-6",
+    val coachOpenAiModel: String = "",
+    val coachGoal: String = "",
+    val coachEquipment: String = "",
+    /** Providers for which the user has seen what is sent. */
+    val coachPreviewSeen: Set<String> = emptySet(),
 )
 
 object BackupReminder {

@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.levelup2027.R
 import com.levelup2027.ui.NumberEntry
+import com.levelup2027.ui.SwitchRow
 import com.levelup2027.ui.TimeButton
 
 @Composable
@@ -31,9 +32,11 @@ fun RulesPage(state: MoreState, viewModel: MoreViewModel) {
     var wake by remember(settings) { mutableStateOf(settings.usualWakeMin) }
     var rollover by remember(settings) { mutableStateOf(settings.rolloverMin) }
     var late by remember(settings) { mutableStateOf(settings.lateSuggestions) }
+    var progression by remember(settings) { mutableStateOf(settings.progressionSuggestions) }
     var minHabits by remember(policy) { mutableStateOf(policy.minHabits.toString()) }
     var days by remember(policy) { mutableStateOf(policy.daysPerWeek.toString()) }
     var passes by remember(policy) { mutableStateOf(policy.passesPerMonth.toString()) }
+    var budget by remember(settings) { mutableStateOf(settings.rewardBudget?.toString().orEmpty()) }
 
     NumberEntry(stringResource(R.string.daily_cap), cap) { cap = it }
     NumberEntry(stringResource(R.string.min_habits), minHabits) { minHabits = it }
@@ -54,6 +57,8 @@ fun RulesPage(state: MoreState, viewModel: MoreViewModel) {
         Text(stringResource(R.string.late_suggestions), modifier = Modifier.weight(1f))
         Switch(checked = late, onCheckedChange = null)
     }
+    SwitchRow(stringResource(R.string.progression_suggestions), progression) { progression = it }
+    NumberEntry(stringResource(R.string.reward_budget), budget) { budget = it }
     Button(onClick = {
         viewModel.saveRules(
             settings.copy(
@@ -63,6 +68,8 @@ fun RulesPage(state: MoreState, viewModel: MoreViewModel) {
                 usualWakeMin = wake,
                 rolloverMin = rollover,
                 lateSuggestions = late,
+                progressionSuggestions = progression,
+                rewardBudget = budget.toIntOrNull(),
             ),
             minHabits = (minHabits.toIntOrNull() ?: policy.minHabits).coerceIn(1, 50),
             daysPerWeek = (days.toIntOrNull() ?: policy.daysPerWeek).coerceIn(1, 7),

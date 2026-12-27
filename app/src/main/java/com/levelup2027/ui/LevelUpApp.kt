@@ -25,18 +25,20 @@ import androidx.navigation.compose.rememberNavController
 import com.levelup2027.LevelUpApplication
 import com.levelup2027.R
 import com.levelup2027.ui.more.MoreScreen
+import com.levelup2027.ui.progress.ProgressScreen
+import com.levelup2027.ui.quests.QuestsScreen
 import com.levelup2027.ui.today.TodayScreen
+import com.levelup2027.ui.train.TrainScreen
 
 private enum class Tab(
     val route: String,
     @StringRes val title: Int,
     @DrawableRes val icon: Int,
-    val placeholder: Int = 0,
 ) {
     Today("today", R.string.tab_today, R.drawable.ic_tab_today),
-    Train("train", R.string.tab_train, R.drawable.ic_tab_train, R.string.placeholder_train),
-    Progress("progress", R.string.tab_progress, R.drawable.ic_tab_progress, R.string.placeholder_progress),
-    Quests("quests", R.string.tab_quests, R.drawable.ic_tab_quests, R.string.placeholder_quests),
+    Train("train", R.string.tab_train, R.drawable.ic_tab_train),
+    Progress("progress", R.string.tab_progress, R.drawable.ic_tab_progress),
+    Quests("quests", R.string.tab_quests, R.drawable.ic_tab_quests),
     More("more", R.string.tab_more, R.drawable.ic_tab_more),
 }
 
@@ -79,11 +81,10 @@ fun LevelUpApp() {
                 composable(tab.route) {
                     when (tab) {
                         Tab.Today -> TodayScreen(container, snackbar)
+                        Tab.Train -> TrainScreen(container, snackbar)
                         Tab.More -> MoreScreen(container, snackbar)
-                        Tab.Train, Tab.Progress, Tab.Quests -> PlaceholderScreen(
-                            title = stringResource(tab.title),
-                            message = stringResource(tab.placeholder),
-                        )
+                        Tab.Progress -> ProgressScreen(container, snackbar)
+                        Tab.Quests -> QuestsScreen(container, snackbar)
                     }
                 }
             }

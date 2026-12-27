@@ -12,11 +12,12 @@ Personal Android app (Kotlin, Compose, Material 3). One `app` module, package `c
 - AGP 9 built-in Kotlin: do not add `org.jetbrains.kotlin.android`. KSP for Room.
 - `app/src/main/java/com/levelup2027/`
   - `domain/`: plain Kotlin, no Android imports, unit tested
-  - `data/`: Room entities and DAOs, repositories, DataStore settings, backup, `AppContainer` (manual DI); Health Connect later
-  - `assets/seed/plan.json`: starting plan; used on first launch and for reset
-  - `ai/` (planned): coach providers, key storage
-  - `ui/`: Compose; `today/`, `more/`, shared `Components.kt`. Train, Progress, Quests are placeholders
-- Room schemas are exported to `app/schemas` (commit them).
+  - `data/`: entities (`Entities`, `TrainEntities`, `LifeEntities`), DAOs, `PlanTables` (read/replace all of `PlanData`), repositories, settings, backup (`BackupCodec`, `BackupChecks`), `AppContainer` (manual DI); `data/health/` Health Connect (read only)
+  - `reminders/`: WorkManager scheduler, worker, boot receiver
+  - `ai/`: `KeyVault`, `CoachService`, one file per SDK (`ClaudeProvider`, `OpenAiProvider`); pure coach logic is in `domain/Coach*` and `RoutineValidator`
+  - `ui/`: Compose; `today/`, `train/`, `progress/`, `quests/`, `life/`, `more/`, `coach/`; shared `Components.kt`, `Inputs.kt`, `Charts.kt`, `Metrics.kt`
+- `assets/seed/plan.json` (version 1) and `plan2.json` (training, life, reminders). Seeding only inserts missing rows.
+- Room schemas are exported to `app/schemas` (commit them). CI needs `1.json`.
 
 ## Conventions
 - User edits win. Plans = template + dated overrides.
@@ -24,6 +25,14 @@ Personal Android app (Kotlin, Compose, Material 3). One `app` module, package `c
 - UI text goes in `strings.xml`. Small files, reuse shared components.
 - Release signing comes only from environment variables; no debug-key fallback.
 - Android backup stays off.
-- Milestone 2 (daily core) is written. Entity classes in `data/Entities.kt` double as domain models.
-- Every plan edit goes through `PlanRepository` (transaction + undo snapshot). Template edits are versioned (`VersionedEdit`); logs keep XP and cap snapshots.
-- Room is at version 1: any schema change needs a version bump and a migration, never a destructive fallback.
+- Milestones 1-8 are written. Entity classes double as domain models.
+- Progress, Quests, Life pages and the Today cards share `LifeViewModel` over `LifeRepository.snapshot` (`domain/Snapshot`).
+- Plan-table edits are undoable; log-table deletes (books, trips, career logs, metrics) ask for confirmation first.
+- Missing data is "no data", never zero. No guilt wording, no deficit advice, badges are never removed.
+- Buttons side by side use `ButtonRow` (wraps at large font).
+- Every plan edit goes through `PlanRepository.edit` (transaction + undo snapshot). Template edits are versioned (`VersionedEdit`); logs keep XP and cap snapshots.
+- A new plan table must be added to `PlanData`, `PlanTables`, the DAO, `BackupCodec` keys and `BackupChecks`; a log table also to `BackupData` and `BackupManager`.
+- `BackupChecks` must accept everything the app can write; UI inputs clamp to those ranges.
+- Room is at version 2: any schema change needs a version bump and a migration, never a destructive fallback.
+- API keys exist only in `KeyVault`: never in settings, state, logs, backups or exception text. SDK exceptions become `CoachError` inside the provider file.
+- Lint ignores for library jars go in `app/lint.xml`, scoped to the jar.

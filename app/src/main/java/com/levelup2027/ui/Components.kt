@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -65,6 +67,13 @@ fun SectionCard(content: @Composable ColumnScope.() -> Unit) {
             content = content,
         )
     }
+}
+
+/** Buttons side by side that wrap onto new lines when the font is large. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ButtonRow(content: @Composable () -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { content() }
 }
 
 /** A button that opens a menu of choices. */

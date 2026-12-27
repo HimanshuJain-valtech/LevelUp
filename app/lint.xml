@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!--
+      Libraries of the AI SDKs mention JDK packages that Android lacks, only in code that is
+      optional (Jackson's java.beans support) or never run (Error Prone annotations).
+      Scoped to those two jars; the check stays on for everything else.
+    -->
+    <issue id="InvalidPackage">
+        <ignore regexp="jackson-databind-[0-9.]+\.jar" />
+        <ignore regexp="error_prone_annotations-[0-9.]+\.jar" />
+    </issue>
+</lint>

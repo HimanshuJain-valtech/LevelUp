@@ -45,6 +45,14 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check the version 1 database schema
+        run: |
+          schema=app/schemas/com.levelup2027.data.LevelUpDatabase/1.json
+          if [ ! -f "$schema" ]; then
+            echo "::error::Missing $schema. Download the room-schema artifact of the last version 1 build and commit 1.json there. The database upgrade cannot be built without it."
+            exit 1
+          fi
+
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

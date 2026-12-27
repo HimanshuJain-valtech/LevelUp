@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.levelup2027.domain.BlockKind
 import com.levelup2027.domain.Category
+import com.levelup2027.domain.DataSource
 import com.levelup2027.domain.HabitStatus
 import com.levelup2027.domain.Level
 import com.levelup2027.domain.OverrideAction
@@ -105,6 +106,9 @@ data class DayRecord(
     val wakeMin: Int? = null,
     val capSnapshot: Int,
     val note: String = "",
+    /** Added in database version 2. Null when no times are recorded or for older rows. */
+    val sleepSource: DataSource? = null,
+    val sleepExternalId: String? = null,
 )
 
 @Serializable
@@ -124,7 +128,7 @@ data class UndoSnapshot(
     val planJson: String,
 )
 
-/** All editable plan tables: the seed file, undo snapshots and backups use this shape. */
+/** All editable plan tables: the seed files, undo snapshots and backups use this shape. */
 @Serializable
 data class PlanData(
     val templates: List<DayTemplate> = emptyList(),
@@ -134,4 +138,21 @@ data class PlanData(
     val overrides: List<BlockOverride> = emptyList(),
     val habits: List<Habit> = emptyList(),
     val policies: List<StreakPolicy> = emptyList(),
+    // Database version 2.
+    val events: List<Event> = emptyList(),
+    val sessions: List<RunSession> = emptyList(),
+    val trainingBlocks: List<TrainingBlock> = emptyList(),
+    val exercises: List<Exercise> = emptyList(),
+    val routines: List<Routine> = emptyList(),
+    val routineItems: List<RoutineItem> = emptyList(),
+    val routineDays: List<RoutineDay> = emptyList(),
+    val roadmap: List<RoadmapItem> = emptyList(),
+    val challenges: List<Challenge> = emptyList(),
+    val rewards: List<Reward> = emptyList(),
+    val visionItems: List<VisionItem> = emptyList(),
+    val chores: List<Chore> = emptyList(),
+    val meals: List<Meal> = emptyList(),
+    val mealPlan: List<MealPlan> = emptyList(),
+    val projects: List<Project> = emptyList(),
+    val reminders: List<Reminder> = emptyList(),
 )

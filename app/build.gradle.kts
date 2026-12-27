@@ -44,6 +44,22 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // The AI SDKs' libraries each ship these files.
+    packaging {
+        resources {
+            excludes += setOf(
+                "META-INF/{AL2.0,LGPL2.1}",
+                "META-INF/DEPENDENCIES",
+                "META-INF/INDEX.LIST",
+                "META-INF/LICENSE*",
+                "META-INF/NOTICE*",
+                "META-INF/*-LICENSE",
+                "META-INF/*-NOTICE",
+                "META-INF/versions/9/OSGI-INF/MANIFEST.MF",
+            )
+        }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -52,6 +68,13 @@ android {
 
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+// The auto-migration reads the version 1 schema. Declaring it keeps the build cache honest.
+tasks.matching { it.name.startsWith("ksp") }.configureEach {
+    inputs.files(fileTree("$projectDir/schemas") { include("**/1.json") })
+        .withPropertyName("roomPreviousSchema")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 // Both variants write the same Room schema file, so they must not run at the same time.
@@ -72,8 +95,11 @@ dependencies {
     ksp(libs.room.compiler)
     implementation(libs.datastore.preferences)
     implementation(libs.work.runtime)
+    implementation(libs.health.connect)
     implementation(libs.serialization.json)
     implementation(libs.coroutines.android)
+    implementation(libs.anthropic.java)
+    implementation(libs.openai.java)
 
     testImplementation(libs.junit)
 }

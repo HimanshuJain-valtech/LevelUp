@@ -9,6 +9,7 @@ import com.levelup2027.data.BackupResult
 import com.levelup2027.data.DayTemplate
 import com.levelup2027.data.Habit
 import com.levelup2027.data.PlanData
+import com.levelup2027.data.Reminder
 import com.levelup2027.data.StreakPolicy
 import com.levelup2027.domain.AppDay
 import com.levelup2027.domain.AppSettings
@@ -108,6 +109,12 @@ class MoreViewModel(private val container: AppContainer) : ViewModel() {
 
     fun resetHabit(habit: Habit) = planEdit { plans.resetHabit(habit) }
 
+    fun saveReminder(reminder: Reminder) =
+        planEdit { plans.edit("reminder") { container.db.lifeDao().putReminders(listOf(reminder)) } }
+
+    fun deleteReminder(reminder: Reminder) =
+        planEdit { plans.edit("delete reminder") { container.db.lifeDao().deleteReminders(listOf(reminder)) } }
+
     fun saveRules(settings: AppSettings, minHabits: Int, daysPerWeek: Int, passes: Int) {
         val current = state.value ?: return
         viewModelScope.launch {
@@ -119,6 +126,8 @@ class MoreViewModel(private val container: AppContainer) : ViewModel() {
                     usualWakeMin = settings.usualWakeMin,
                     commuteMin = settings.commuteMin,
                     lateSuggestions = settings.lateSuggestions,
+                    progressionSuggestions = settings.progressionSuggestions,
+                    rewardBudget = settings.rewardBudget,
                 )
             }
             if (settings.dailyCap != current.settings.dailyCap) {

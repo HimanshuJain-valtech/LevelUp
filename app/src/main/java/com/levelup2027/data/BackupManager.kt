@@ -17,6 +17,7 @@ class BackupManager(
     private val context: Context,
     private val db: LevelUpDatabase,
     private val settings: SettingsStore,
+    private val seed: SeedLoader,
 ) {
     private suspend fun snapshot(): BackupData {
         val current = settings.current()
@@ -25,10 +26,19 @@ class BackupManager(
                 schemaVersion = BackupCodec.SCHEMA_VERSION,
                 exportedAt = Instant.now().toString(),
                 appVersion = BuildConfig.VERSION_NAME,
-                plan = db.planDao().readPlan(),
+                plan = db.readPlan(),
                 logs = db.logDao().allLogs(),
                 days = db.logDao().allDays(),
                 settings = current,
+                runLogs = db.trainDao().allRunLogs(),
+                strengthSets = db.trainDao().allStrengthSets(),
+                bodyMetrics = db.lifeDao().allBodyMetrics(),
+                choreLogs = db.lifeDao().allChoreLogs(),
+                books = db.lifeDao().allBooks(),
+                trips = db.lifeDao().allTrips(),
+                careerLogs = db.lifeDao().allCareerLogs(),
+                reviews = db.lifeDao().allReviews(),
+                badges = db.lifeDao().allBadges(),
             )
         }
     }
@@ -87,6 +97,9 @@ class BackupManager(
             val previous = snapshot()
             val safety = BackupCodec.encode(previous)
             withContext(Dispatchers.IO) { safetyFile.writeText(safety) }
+            // An older file has no version 2 content. The flag is cleared before the data is
+            // replaced, so an interrupted restore still gets the new content on next start.
+            if (!data.settings.seededV2) settings.update { it.copy(seededV2 = false) }
             replaceData(data)
             try {
                 settings.update { data.settings.copy(seeded = true, lastBackupAt = it.lastBackupAt) }
@@ -95,6 +108,7 @@ class BackupManager(
                 throw e
             }
             db.undoDao().clear()
+            seed.seedIfNeeded()
             true
         } catch (e: IOException) {
             false
@@ -105,11 +119,33 @@ class BackupManager(
 
     private suspend fun replaceData(data: BackupData) {
         db.withTransaction {
-            db.planDao().replacePlan(data.plan)
+            db.replacePlan(data.plan)
             db.logDao().clearLogs()
             db.logDao().clearDays()
             db.logDao().putLogs(data.logs)
             db.logDao().putDays(data.days)
+            with(db.trainDao()) {
+                clearRunLogs()
+                clearStrengthSets()
+                putRunLogs(data.runLogs)
+                putStrengthSets(data.strengthSets)
+            }
+            with(db.lifeDao()) {
+                clearBodyMetrics()
+                clearChoreLogs()
+                clearBooks()
+                clearTrips()
+                clearCareerLogs()
+                clearReviews()
+                clearBadges()
+                putBodyMetrics(data.bodyMetrics)
+                putChoreLogs(data.choreLogs)
+                putBooks(data.books)
+                putTrips(data.trips)
+                putCareerLogs(data.careerLogs)
+                putReviews(data.reviews)
+                putBadges(data.badges)
+            }
         }
     }
 

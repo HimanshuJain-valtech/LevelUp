@@ -1,5 +1,6 @@
 package com.levelup2027.data
 
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Delete
@@ -116,6 +117,9 @@ interface LogDao {
     @Query("SELECT * FROM day_record ORDER BY date")
     suspend fun allDays(): List<DayRecord>
 
+    @Query("SELECT * FROM habit_log WHERE date = :date AND habitId = :habitId")
+    suspend fun log(date: Long, habitId: String): HabitLog?
+
     @Query("SELECT * FROM day_record WHERE date = :date")
     suspend fun day(date: Long): DayRecord?
 
@@ -166,41 +170,40 @@ interface UndoDao {
         DayRecord::class,
         StreakPolicy::class,
         UndoSnapshot::class,
+        Event::class,
+        RunSession::class,
+        TrainingBlock::class,
+        Exercise::class,
+        Routine::class,
+        RoutineItem::class,
+        RoutineDay::class,
+        RunLog::class,
+        StrengthSet::class,
+        RoadmapItem::class,
+        Challenge::class,
+        Reward::class,
+        VisionItem::class,
+        Chore::class,
+        Meal::class,
+        MealPlan::class,
+        Project::class,
+        Reminder::class,
+        BodyMetric::class,
+        ChoreLog::class,
+        Book::class,
+        Trip::class,
+        CareerLog::class,
+        Review::class,
+        BadgeEarned::class,
     ],
-    version = 1,
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
     exportSchema = true,
 )
 abstract class LevelUpDatabase : RoomDatabase() {
     abstract fun planDao(): PlanDao
     abstract fun logDao(): LogDao
     abstract fun undoDao(): UndoDao
-}
-
-/** Call inside a transaction. */
-suspend fun PlanDao.readPlan(): PlanData = PlanData(
-    templates = allTemplates(),
-    blocks = allBlocks(),
-    assignments = allAssignments(),
-    choices = allChoices(),
-    overrides = allOverrides(),
-    habits = allHabits(),
-    policies = allPolicies(),
-)
-
-/** Call inside a transaction. */
-suspend fun PlanDao.replacePlan(plan: PlanData) {
-    clearTemplates()
-    clearBlocks()
-    clearAssignments()
-    clearChoices()
-    clearOverrides()
-    clearHabits()
-    clearPolicies()
-    putTemplates(plan.templates)
-    putBlocks(plan.blocks)
-    putAssignments(plan.assignments)
-    putChoices(plan.choices)
-    putOverrides(plan.overrides)
-    putHabits(plan.habits)
-    putPolicies(plan.policies)
+    abstract fun trainDao(): TrainDao
+    abstract fun lifeDao(): LifeDao
 }

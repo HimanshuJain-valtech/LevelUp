@@ -8,6 +8,7 @@ import com.levelup2027.data.DayTemplate
 import com.levelup2027.data.Habit
 import com.levelup2027.data.HabitLog
 import com.levelup2027.data.PlanData
+import com.levelup2027.data.RunSession
 import com.levelup2027.domain.AppDay
 import com.levelup2027.domain.AppSettings
 import com.levelup2027.domain.BackupReminder
@@ -20,6 +21,7 @@ import com.levelup2027.domain.LevelCurve
 import com.levelup2027.domain.LevelProgress
 import com.levelup2027.domain.PlanWarning
 import com.levelup2027.domain.PlannedBlock
+import com.levelup2027.domain.RoutinePlan
 import com.levelup2027.domain.StreakEngine
 import com.levelup2027.domain.StreakState
 import com.levelup2027.domain.XpEngine
@@ -63,6 +65,8 @@ data class TodayState(
     val sleepLog: HabitLog?,
     val suggestion: Suggestion?,
     val settings: AppSettings,
+    val runs: List<RunSession>,
+    val routineName: String?,
 ) {
     val isPast: Boolean get() = date < today
     val isFuture: Boolean get() = date > today
@@ -136,6 +140,8 @@ class TodayViewModel(private val container: AppContainer) : ViewModel() {
             sleepLog = dayLogs.firstOrNull { it.habitId == HabitIds.SLEEP },
             suggestion = if (date == today) suggestion(plan, logs, settings, today) else null,
             settings = settings,
+            runs = plan.sessions.filter { it.date == date },
+            routineName = RoutinePlan.routine(date, plan)?.name,
         )
     }
 

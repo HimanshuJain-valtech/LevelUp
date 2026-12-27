@@ -1,6 +1,5 @@
 package com.levelup2027.ui.today
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
@@ -27,6 +26,7 @@ import com.levelup2027.data.AppContainer
 import com.levelup2027.domain.LateNightAdvisor
 import com.levelup2027.domain.PlannedBlock
 import com.levelup2027.ui.BlockEditorSheet
+import com.levelup2027.ui.ButtonRow
 import com.levelup2027.ui.DropdownPicker
 import com.levelup2027.ui.MessageEffect
 import com.levelup2027.ui.NewBlock
@@ -34,6 +34,9 @@ import com.levelup2027.ui.ScreenColumn
 import com.levelup2027.ui.TimeDialog
 import com.levelup2027.ui.formatDate
 import com.levelup2027.ui.formatTime
+import com.levelup2027.ui.life.ChoresCard
+import com.levelup2027.ui.life.LifeViewModel
+import com.levelup2027.ui.life.ReviewCard
 
 @Composable
 fun TodayScreen(container: AppContainer, snackbar: SnackbarHostState) {
@@ -50,6 +53,15 @@ fun TodayScreen(container: AppContainer, snackbar: SnackbarHostState) {
     }
     MessageEffect(viewModel.messages, snackbar, viewModel::undo)
 
+    val lifeViewModel = viewModel { LifeViewModel(container) }
+    val life by lifeViewModel.state.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(Unit) {
+        lifeViewModel.onResume()
+        lifeViewModel.evaluateBadges()
+        onPauseOrDispose { }
+    }
+    MessageEffect(lifeViewModel.messages, snackbar, lifeViewModel::undo)
+
     val state = loaded ?: return
 
     ScreenColumn {
@@ -63,16 +75,21 @@ fun TodayScreen(container: AppContainer, snackbar: SnackbarHostState) {
             )
         }
 
+        val cards = life?.takeIf { state.date == state.today }
+        cards?.let { ReviewCard(it, lifeViewModel) }
+
         Text(stringResource(R.string.habits), style = MaterialTheme.typography.titleLarge)
         if (state.isFuture) Text(stringResource(R.string.future_no_log))
         state.rows.forEach { row ->
             HabitCard(row, enabled = !state.isFuture) { viewModel.tapLevel(row, it) }
         }
         SleepCard(state, viewModel::setSleep)
+        cards?.let { ChoresCard(it, lifeViewModel) }
 
         Text(stringResource(R.string.plan), style = MaterialTheme.typography.titleLarge)
         if (state.isPast) Text(stringResource(R.string.past_read_only))
         state.warnings.forEach { WarningText(it) }
+        TrainingCard(state)
         state.blocks.forEach { block ->
             BlockRow(block, editable = !state.isPast) { editing = block }
         }
@@ -188,7 +205,7 @@ private fun DayHeader(state: TodayState, viewModel: TodayViewModel) {
             modifier = Modifier.semantics { contentDescription = next },
         ) { Text("›") }
     }
-    Row(horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
+    ButtonRow {
         val name = state.template?.name ?: stringResource(R.string.no_day_type)
         if (state.isPast) {
             Text(name)

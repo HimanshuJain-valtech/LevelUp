@@ -12,6 +12,9 @@ work = "2.12.0"
 serialization = "1.13.0"
 coroutines = "1.11.0"
 junit = "4.13.2"
+healthConnect = "1.1.0"
+anthropic = "3.27.0"
+openai = "5.12.1"
 
 [libraries]
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
@@ -28,7 +31,10 @@ datastore-preferences = { module = "androidx.datastore:datastore-preferences", v
 work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
 serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+health-connect = { module = "androidx.health.connect:connect-client", version.ref = "healthConnect" }
 junit = { module = "junit:junit", version.ref = "junit" }
+anthropic-java = { module = "com.anthropic:anthropic-java", version.ref = "anthropic" }
+openai-java = { module = "com.openai:openai-java", version.ref = "openai" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

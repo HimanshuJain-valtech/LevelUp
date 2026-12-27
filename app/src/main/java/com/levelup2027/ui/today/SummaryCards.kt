@@ -18,7 +18,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.levelup2027.R
+import com.levelup2027.ui.ButtonRow
 import com.levelup2027.ui.SectionCard
+import com.levelup2027.ui.train.kmText
+import com.levelup2027.ui.train.labelRes
 
 @Composable
 fun ProgressCard(state: TodayState) {
@@ -61,6 +64,23 @@ fun ProgressCard(state: TodayState) {
     }
 }
 
+/** The run and strength routine planned for the shown date, if any. */
+@Composable
+fun TrainingCard(state: TodayState) {
+    if (state.runs.isEmpty() && state.routineName == null) return
+    SectionCard {
+        state.runs.forEach { run ->
+            Text(
+                stringResource(R.string.today_run, stringResource(run.type.labelRes()), kmText(run.distanceM)),
+                style = MaterialTheme.typography.titleSmall,
+            )
+        }
+        state.routineName?.let {
+            Text(stringResource(R.string.today_strength, it), style = MaterialTheme.typography.titleSmall)
+        }
+    }
+}
+
 @Composable
 fun SuggestionCard(suggestion: Suggestion, onAdd: (Suggestion.NewHabit) -> Unit, onNotNow: (Suggestion) -> Unit) {
     SectionCard {
@@ -75,7 +95,7 @@ fun SuggestionCard(suggestion: Suggestion, onAdd: (Suggestion.NewHabit) -> Unit,
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(suggestion.habit.normalText)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ButtonRow {
                     Button(onClick = { onAdd(suggestion) }) { Text(stringResource(R.string.add)) }
                     TextButton(onClick = { onNotNow(suggestion) }) { Text(stringResource(R.string.not_now)) }
                 }

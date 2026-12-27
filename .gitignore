@@ -1,0 +1,20 @@
+# Build output
+.gradle/
+.kotlin/
+build/
+*.apk
+*.aab
+
+# Local settings and IDE
+local.properties
+.idea/
+*.iml
+.vscode/
+.DS_Store
+.claude/settings.local.json
+
+# Keys and personal data
+*.jks
+*.keystore
+keystore*.b64
+levelup-backup*.json

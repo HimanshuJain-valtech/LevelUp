@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Level Up 2027</string>
+    <string name="tab_today">Today</string>
+    <string name="tab_train">Train</string>
+    <string name="tab_progress">Progress</string>
+    <string name="tab_quests">Quests</string>
+    <string name="tab_more">More</string>
+    <string name="placeholder_today">Your day plan and habits will live here. One small win at a time.</string>
+    <string name="placeholder_train">Your runs and strength sessions will live here.</string>
+    <string name="placeholder_progress">Your weekly and monthly trends will show up here.</string>
+    <string name="placeholder_quests">Levels, badges and challenges are on the way.</string>
+    <string name="placeholder_more">Meals, home, career, reviews and settings will live here.</string>
+    <string name="version_label">Version %1$s</string>
+</resources>

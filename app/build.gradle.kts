@@ -10,7 +10,9 @@ val keystorePath = System.getenv("KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
 
 android {
     namespace = "com.levelup2027"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.levelup2027"

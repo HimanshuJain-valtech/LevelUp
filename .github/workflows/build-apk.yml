@@ -57,7 +57,7 @@ jobs:
           cache-provider: basic
 
       - name: Unit tests and lint
-        run: gradle testDebugUnitTest lintRelease --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log"
+        run: gradle testDebugUnitTest lintRelease 2>&1 | tee "$RUNNER_TEMP/build.log"
 
       - name: Decode keystore
         env:
@@ -75,7 +75,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle assembleRelease --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log"
+        run: gradle assembleRelease 2>&1 | tee "$RUNNER_TEMP/build.log"
 
       - name: Verify signature
         run: |
@@ -94,7 +94,15 @@ jobs:
         if: failure()
         run: |
           if [ -f "$RUNNER_TEMP/build.log" ]; then
-            grep -E -A4 '^e: |error:|Error:|What went wrong|FAILED|Exception:' "$RUNNER_TEMP/build.log" | head -n 60 || true
+            {
+              echo '### Build errors'
+              echo '```'
+              {
+                grep -E '^e: |error:|Error:| FAILED$' "$RUNNER_TEMP/build.log" | head -n 40 || true
+                sed -n '/What went wrong/,/^\* Try:/p' "$RUNNER_TEMP/build.log" | head -n 80
+              }
+              echo '```'
+            } | tee -a "$GITHUB_STEP_SUMMARY"
           else
             echo "Failed before Gradle ran. See the red step above."
           fi

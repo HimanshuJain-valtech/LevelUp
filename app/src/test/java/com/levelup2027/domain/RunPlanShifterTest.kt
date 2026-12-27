@@ -33,10 +33,10 @@ class RunPlanShifterTest {
 
     @Test
     fun raceRowGetsTheExactDate() {
-        val result = shift("2027-02-20")
+        val result = shift("2027-02-06")
         // Same week as before, so only the race row changes.
         assertEquals(listOf("race"), result.updates.map { it.id })
-        assertEquals(day("2027-02-20"), result.updates.single().date)
+        assertEquals(day("2027-02-06"), result.updates.single().date)
     }
 
     @Test

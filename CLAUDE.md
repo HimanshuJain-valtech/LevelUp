@@ -12,9 +12,10 @@ Personal Android app (Kotlin, Compose, Material 3). One `app` module, package `c
 - AGP 9 built-in Kotlin: do not add `org.jetbrains.kotlin.android`. KSP for Room.
 - `app/src/main/java/com/levelup2027/`
   - `domain/`: plain Kotlin, no Android imports, unit tested
-  - `data/` (planned): Room, DataStore, backup, Health Connect
+  - `data/`: Room entities and DAOs, repositories, DataStore settings, backup, `AppContainer` (manual DI); Health Connect later
+  - `assets/seed/plan.json`: starting plan; used on first launch and for reset
   - `ai/` (planned): coach providers, key storage
-  - `ui/`: Compose; one package per tab as screens grow
+  - `ui/`: Compose; `today/`, `more/`, shared `Components.kt`. Train, Progress, Quests are placeholders
 - Room schemas are exported to `app/schemas` (commit them).
 
 ## Conventions
@@ -23,3 +24,6 @@ Personal Android app (Kotlin, Compose, Material 3). One `app` module, package `c
 - UI text goes in `strings.xml`. Small files, reuse shared components.
 - Release signing comes only from environment variables; no debug-key fallback.
 - Android backup stays off.
+- Milestone 2 (daily core) is written. Entity classes in `data/Entities.kt` double as domain models.
+- Every plan edit goes through `PlanRepository` (transaction + undo snapshot). Template edits are versioned (`VersionedEdit`); logs keep XP and cap snapshots.
+- Room is at version 1: any schema change needs a version bump and a migration, never a destructive fallback.

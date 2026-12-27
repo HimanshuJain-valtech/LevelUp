@@ -90,6 +90,12 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: room-schema
+          path: app/schemas
+          if-no-files-found: warn
+
       - name: Error summary (copy this if the build fails)
         if: failure()
         run: |

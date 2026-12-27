@@ -7,10 +7,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -18,20 +22,22 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.levelup2027.BuildConfig
+import com.levelup2027.LevelUpApplication
 import com.levelup2027.R
+import com.levelup2027.ui.more.MoreScreen
+import com.levelup2027.ui.today.TodayScreen
 
 private enum class Tab(
     val route: String,
     @StringRes val title: Int,
     @DrawableRes val icon: Int,
-    @StringRes val placeholder: Int,
+    val placeholder: Int = 0,
 ) {
-    Today("today", R.string.tab_today, R.drawable.ic_tab_today, R.string.placeholder_today),
+    Today("today", R.string.tab_today, R.drawable.ic_tab_today),
     Train("train", R.string.tab_train, R.drawable.ic_tab_train, R.string.placeholder_train),
     Progress("progress", R.string.tab_progress, R.drawable.ic_tab_progress, R.string.placeholder_progress),
     Quests("quests", R.string.tab_quests, R.drawable.ic_tab_quests, R.string.placeholder_quests),
-    More("more", R.string.tab_more, R.drawable.ic_tab_more, R.string.placeholder_more),
+    More("more", R.string.tab_more, R.drawable.ic_tab_more),
 }
 
 @Composable
@@ -40,7 +46,11 @@ fun LevelUpApp() {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: Tab.Today.route
 
+    val container = (LocalContext.current.applicationContext as LevelUpApplication).container
+    val snackbar = remember { SnackbarHostState() }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             NavigationBar {
                 Tab.entries.forEach { tab ->
@@ -67,15 +77,14 @@ fun LevelUpApp() {
         ) {
             Tab.entries.forEach { tab ->
                 composable(tab.route) {
-                    PlaceholderScreen(
-                        title = stringResource(tab.title),
-                        message = stringResource(tab.placeholder),
-                        footer = if (tab == Tab.More) {
-                            stringResource(R.string.version_label, BuildConfig.VERSION_NAME)
-                        } else {
-                            null
-                        },
-                    )
+                    when (tab) {
+                        Tab.Today -> TodayScreen(container, snackbar)
+                        Tab.More -> MoreScreen(container, snackbar)
+                        Tab.Train, Tab.Progress, Tab.Quests -> PlaceholderScreen(
+                            title = stringResource(tab.title),
+                            message = stringResource(tab.placeholder),
+                        )
+                    }
                 }
             }
         }

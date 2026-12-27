@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun PlaceholderScreen(title: String, message: String, footer: String? = null) {
+fun PlaceholderScreen(title: String, message: String) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -27,12 +27,5 @@ fun PlaceholderScreen(title: String, message: String, footer: String? = null) {
             color = MaterialTheme.colorScheme.primary,
         )
         Text(text = message, style = MaterialTheme.typography.bodyLarge)
-        if (footer != null) {
-            Text(
-                text = footer,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
     }
 }

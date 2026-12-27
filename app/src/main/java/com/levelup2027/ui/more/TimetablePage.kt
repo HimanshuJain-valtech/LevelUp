@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import com.levelup2027.R
 import com.levelup2027.data.DayTemplate
@@ -33,7 +34,6 @@ import com.levelup2027.ui.TextEntry
 import com.levelup2027.ui.today.BlockRow
 import java.time.DayOfWeek
 import java.time.format.TextStyle
-import java.util.Locale
 
 @Composable
 fun TimetablePage(state: MoreState, viewModel: MoreViewModel) {
@@ -57,7 +57,7 @@ fun TimetablePage(state: MoreState, viewModel: MoreViewModel) {
             val id = DayPlanner.templateId(date, state.plan.copy(choices = emptyList()))
             val name = state.plan.templates.firstOrNull { it.id == id }?.name
                 ?: stringResource(R.string.no_day_type)
-            Text(day.getDisplayName(TextStyle.FULL, Locale.getDefault()))
+            Text(day.getDisplayName(TextStyle.FULL, LocalLocale.current.platformLocale))
             DropdownPicker(name, active.map { it.id to it.name }) { viewModel.assignWeekday(day.value, it) }
         }
     }

@@ -54,6 +54,11 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+// Both variants write the same Room schema file, so they must not run at the same time.
+tasks.matching { it.name == "kspReleaseKotlin" }.configureEach {
+    mustRunAfter("kspDebugKotlin")
+}
+
 dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

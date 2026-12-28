@@ -1,7 +1,6 @@
 package com.levelup2027.ui.life
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -16,6 +15,7 @@ import com.levelup2027.domain.BookStatus
 import com.levelup2027.ui.ButtonRow
 import com.levelup2027.ui.ChipRow
 import com.levelup2027.ui.DateButton
+import com.levelup2027.ui.GameButton
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.SwitchRow
 import com.levelup2027.ui.TextEntry
@@ -33,7 +33,7 @@ fun BooksPage(state: LifeState, viewModel: LifeViewModel) {
     var deleting by remember { mutableStateOf<Book?>(null) }
     val books = state.data.books
 
-    OutlinedButton(onClick = { editing = Book(viewModel.newId(), "") }) { Text(stringResource(R.string.add_book)) }
+    GameButton(onClick = { editing = Book(viewModel.newId(), "") }) { Text(stringResource(R.string.add_book)) }
     if (books.isEmpty()) Text(stringResource(R.string.nothing_yet))
 
     listOf(BookStatus.READING, BookStatus.WANT, BookStatus.DONE).forEach { status ->

@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,12 +24,13 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.levelup2027.R
-import com.levelup2027.ui.ButtonRow
 import com.levelup2027.data.Reminder
 import com.levelup2027.domain.HabitStatus
 import com.levelup2027.domain.ReminderKind
 import com.levelup2027.domain.ReminderTimes
+import com.levelup2027.ui.ButtonRow
 import com.levelup2027.ui.DropdownPicker
+import com.levelup2027.ui.GameButton
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.SwitchRow
 import com.levelup2027.ui.TextEntry
@@ -65,7 +65,7 @@ fun RemindersPage(state: MoreState, viewModel: MoreViewModel) {
 
     Text(stringResource(R.string.reminders_note))
     if (denied) Text(stringResource(R.string.notifications_denied), color = MaterialTheme.colorScheme.tertiary)
-    OutlinedButton(onClick = {
+    GameButton(onClick = {
         editing = Reminder(UUID.randomUUID().toString(), ReminderKind.CUSTOM, "", 540, 127)
     }) { Text(stringResource(R.string.add_reminder)) }
 

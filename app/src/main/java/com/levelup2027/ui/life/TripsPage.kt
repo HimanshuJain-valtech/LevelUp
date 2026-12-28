@@ -1,7 +1,6 @@
 package com.levelup2027.ui.life
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -16,6 +15,7 @@ import com.levelup2027.domain.TripStatus
 import com.levelup2027.ui.ButtonRow
 import com.levelup2027.ui.ChipRow
 import com.levelup2027.ui.DateButton
+import com.levelup2027.ui.GameButton
 import com.levelup2027.ui.NumberEntry
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.TextEntry
@@ -33,7 +33,7 @@ fun TripsPage(state: LifeState, viewModel: LifeViewModel) {
     var deleting by remember { mutableStateOf<Trip?>(null) }
     val trips = state.data.trips
 
-    OutlinedButton(onClick = { editing = Trip(viewModel.newId(), "") }) { Text(stringResource(R.string.add_trip)) }
+    GameButton(onClick = { editing = Trip(viewModel.newId(), "") }) { Text(stringResource(R.string.add_trip)) }
     if (trips.isEmpty()) Text(stringResource(R.string.nothing_yet))
 
     listOf(TripStatus.PLANNED, TripStatus.IDEA, TripStatus.DONE).forEach { status ->

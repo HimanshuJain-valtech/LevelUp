@@ -10,7 +10,6 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,7 +35,7 @@ private const val DAY_MS = 86_400_000L
 fun DateButton(label: String, date: Long?, defaultDate: Long, onPick: (Long) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val value = if (date == null) stringResource(R.string.not_set) else formatDate(date)
-    OutlinedButton(onClick = { open = true }) { Text("$label: $value") }
+    GameOutlinedButton(onClick = { open = true }) { Text("$label: $value") }
     if (open) {
         // The picker works in UTC days, which map directly to epoch days.
         val state = rememberDatePickerState(initialSelectedDateMillis = (date ?: defaultDate) * DAY_MS)
@@ -88,12 +87,12 @@ fun Stepper(what: String, value: Int, step: Int = 1, onChange: (Int) -> Unit) {
     val less = stringResource(R.string.decrease, what)
     val more = stringResource(R.string.increase, what)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        OutlinedButton(
+        GameOutlinedButton(
             onClick = { onChange((value - step).coerceAtLeast(0)) },
             modifier = Modifier.semantics { contentDescription = less },
         ) { Text("−") }
         Text(" $value ")
-        OutlinedButton(
+        GameOutlinedButton(
             onClick = { onChange((value + step).coerceAtMost(10_000)) },
             modifier = Modifier.semantics { contentDescription = more },
         ) { Text("+") }

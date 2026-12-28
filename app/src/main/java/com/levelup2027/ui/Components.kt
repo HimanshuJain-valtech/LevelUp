@@ -1,5 +1,6 @@
 package com.levelup2027.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,10 +17,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -60,9 +62,18 @@ fun ScreenColumn(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 fun SectionCard(content: @Composable ColumnScope.() -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = CardShape,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = BorderStroke(2.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
         Column(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             content = content,
         )
@@ -81,7 +92,7 @@ fun ButtonRow(content: @Composable () -> Unit) {
 fun <T> DropdownPicker(label: String, options: List<Pair<T, String>>, onSelect: (T) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        OutlinedButton(onClick = { open = true }) { Text("$label ▾") }
+        GameOutlinedButton(onClick = { open = true }) { Text("$label ▾") }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEach { (value, text) ->
                 DropdownMenuItem(
@@ -119,7 +130,7 @@ fun TimeDialog(title: String, initialMinutes: Int, onDismiss: () -> Unit, onPick
 fun TimeButton(label: String, minutes: Int?, defaultMinutes: Int, enabled: Boolean = true, onPick: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val value = if (minutes == null) stringResource(R.string.not_set) else formatTime(minutes)
-    OutlinedButton(onClick = { open = true }, enabled = enabled) { Text("$label: $value") }
+    GameOutlinedButton(onClick = { open = true }, enabled = enabled) { Text("$label: $value") }
     if (open) {
         TimeDialog(label, minutes ?: defaultMinutes, onDismiss = { open = false }) {
             open = false

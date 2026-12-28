@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,6 +26,7 @@ import com.levelup2027.domain.VersionedEdit
 import com.levelup2027.ui.BlockEditorSheet
 import com.levelup2027.ui.ConfirmDialog
 import com.levelup2027.ui.DropdownPicker
+import com.levelup2027.ui.GameButton
 import com.levelup2027.ui.NewBlock
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.SwitchRow
@@ -94,7 +94,7 @@ fun TimetablePage(state: MoreState, viewModel: MoreViewModel) {
             }
         }
     }
-    OutlinedButton(onClick = { creating = true }) { Text(stringResource(R.string.new_day_type)) }
+    GameButton(onClick = { creating = true }) { Text(stringResource(R.string.new_day_type)) }
 
     if (creating) {
         NameDialog("", onDismiss = { creating = false }) {
@@ -154,7 +154,7 @@ private fun TemplateBlocks(state: MoreState, template: DayTemplate, viewModel: M
     Text(template.name, style = MaterialTheme.typography.titleLarge)
     Text(stringResource(R.string.from_today_note))
     blocks.forEach { block -> BlockRow(block, editable = true) { editing = block } }
-    OutlinedButton(onClick = { adding = true }) { Text(stringResource(R.string.add_block)) }
+    GameButton(onClick = { adding = true }) { Text(stringResource(R.string.add_block)) }
 
     val block = editing
     if (block != null || adding) {

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ModalBottomSheet
@@ -90,7 +89,7 @@ fun BlockEditorSheet(
             val linked = habits.firstOrNull { it.id == habitId }?.name ?: none
             val options: List<Pair<String?, String>> = listOf(null to none) + habits.map { it.id to it.name }
             DropdownPicker(stringResource(R.string.linked_habit, linked), options) { habitId = it }
-            Button(
+            GameButton(
                 enabled = title.isNotBlank(),
                 onClick = {
                     when {

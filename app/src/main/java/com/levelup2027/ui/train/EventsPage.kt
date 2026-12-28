@@ -6,7 +6,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,6 +23,7 @@ import com.levelup2027.domain.EventType
 import com.levelup2027.ui.ButtonRow
 import com.levelup2027.ui.ConfirmDialog
 import com.levelup2027.ui.DateButton
+import com.levelup2027.ui.GameButton
 import com.levelup2027.ui.NumberEntry
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.TextEntry
@@ -43,7 +43,7 @@ fun EventsPage(state: TrainState, viewModel: TrainViewModel) {
     var moving by remember { mutableStateOf<Event?>(null) }
     var deleting by remember { mutableStateOf<Event?>(null) }
 
-    OutlinedButton(onClick = {
+    GameButton(onClick = {
         editing = Event(viewModel.newId(), "", EventType.OTHER, sort = state.plan.events.size)
     }) { Text(stringResource(R.string.add_event)) }
 

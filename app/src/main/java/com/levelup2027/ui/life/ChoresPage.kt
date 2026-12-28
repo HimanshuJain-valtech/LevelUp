@@ -1,7 +1,6 @@
 package com.levelup2027.ui.life
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -15,6 +14,7 @@ import com.levelup2027.R
 import com.levelup2027.data.Chore
 import com.levelup2027.domain.ChoreArea
 import com.levelup2027.ui.ChipRow
+import com.levelup2027.ui.GameButton
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.SwitchRow
 import com.levelup2027.ui.TextEntry
@@ -34,7 +34,7 @@ fun ChoresPage(state: LifeState, viewModel: LifeViewModel) {
     val chores = state.data.plan.chores
 
     ChoresCard(state, viewModel)
-    OutlinedButton(onClick = {
+    GameButton(onClick = {
         editing = Chore(viewModel.newId(), "", ChoreArea.HOME, 0, sort = chores.size)
     }) { Text(stringResource(R.string.add_chore)) }
     if (chores.isEmpty()) Text(stringResource(R.string.nothing_yet))

@@ -4,7 +4,6 @@ import android.os.SystemClock
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,13 +22,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.levelup2027.R
-import com.levelup2027.ui.ButtonRow
 import com.levelup2027.data.Exercise
 import com.levelup2027.data.RoutineItem
 import com.levelup2027.data.StrengthSet
 import com.levelup2027.domain.Progression
 import com.levelup2027.domain.ProgressionStep
+import com.levelup2027.ui.ButtonRow
 import com.levelup2027.ui.DecimalEntry
+import com.levelup2027.ui.GameButton
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.Stepper
 import com.levelup2027.ui.formatDate
@@ -55,7 +55,7 @@ fun SessionPage(state: TrainState, viewModel: TrainViewModel, routineId: String)
         SectionCard {
             Text(stringResource(R.string.light_week))
             ButtonRow {
-                Button(onClick = { viewModel.dismiss(lightYes) }) { Text(stringResource(R.string.apply)) }
+                GameButton(onClick = { viewModel.dismiss(lightYes) }) { Text(stringResource(R.string.apply)) }
                 TextButton(onClick = { viewModel.dismiss(lightNo) }) { Text(stringResource(R.string.ignore)) }
             }
         }

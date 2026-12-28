@@ -6,7 +6,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -18,14 +17,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.levelup2027.R
-import com.levelup2027.ui.ButtonRow
 import com.levelup2027.data.RunSession
 import com.levelup2027.domain.EventType
 import com.levelup2027.domain.RunType
+import com.levelup2027.ui.ButtonRow
 import com.levelup2027.ui.ChipRow
 import com.levelup2027.ui.ConfirmDialog
 import com.levelup2027.ui.DateButton
 import com.levelup2027.ui.DecimalEntry
+import com.levelup2027.ui.GameButton
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.TextEntry
 import com.levelup2027.ui.formatDate
@@ -39,7 +39,7 @@ fun RunPlanPage(state: TrainState, viewModel: TrainViewModel) {
     val race = state.plan.events.firstOrNull { it.type == EventType.RACE_10K }
 
     Text(stringResource(R.string.run_plan_note))
-    OutlinedButton(onClick = {
+    GameButton(onClick = {
         editing = RunSession(viewModel.newId(), race?.id, state.today, RunType.EASY, 3000)
     }) { Text(stringResource(R.string.add_run)) }
     if (race != null) {

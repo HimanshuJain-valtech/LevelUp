@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,6 +25,8 @@ import com.levelup2027.R
 import com.levelup2027.ai.KeyInfo
 import com.levelup2027.data.AppContainer
 import com.levelup2027.ui.DropdownPicker
+import com.levelup2027.ui.GameButton
+import com.levelup2027.ui.GameOutlinedButton
 import com.levelup2027.ui.SwitchRow
 import com.levelup2027.ui.TextEntry
 
@@ -44,7 +44,7 @@ fun CoachPage(container: AppContainer, openSetup: () -> Unit) {
     }
     val data = loaded ?: return
 
-    OutlinedButton(onClick = openSetup) { Text(stringResource(R.string.coach_setup)) }
+    GameOutlinedButton(onClick = openSetup) { Text(stringResource(R.string.coach_setup)) }
 
     val draft = ui.draft
     if (draft != null) {
@@ -80,13 +80,13 @@ fun CoachPage(container: AppContainer, openSetup: () -> Unit) {
     }
 
     val ready = hasKey && !ui.busy && form.message.isNotBlank()
-    OutlinedButton(enabled = form.message.isNotBlank(), onClick = { preview = viewModel.buildRequest() }) {
+    GameOutlinedButton(enabled = form.message.isNotBlank(), onClick = { preview = viewModel.buildRequest() }) {
         Text(stringResource(R.string.coach_preview))
     }
-    Button(
+    GameButton(
         enabled = ready,
         onClick = {
-            val request = viewModel.buildRequest() ?: return@Button
+            val request = viewModel.buildRequest() ?: return@GameButton
             // The first request to a provider goes out only from the preview.
             if (data.provider.name in data.settings.coachPreviewSeen) {
                 viewModel.send(request)

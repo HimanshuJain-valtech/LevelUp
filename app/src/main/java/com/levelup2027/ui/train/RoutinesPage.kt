@@ -4,7 +4,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -18,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import com.levelup2027.R
 import com.levelup2027.domain.RoutinePlan
 import com.levelup2027.ui.DropdownPicker
+import com.levelup2027.ui.GameButton
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.TextEntry
 import java.time.DayOfWeek
@@ -64,7 +64,7 @@ fun RoutinesPage(state: TrainState, viewModel: TrainViewModel, open: (TrainPage,
     }
 
     TextEntry(stringResource(R.string.new_routine_name), name) { name = it }
-    OutlinedButton(
+    GameButton(
         enabled = name.isNotBlank(),
         onClick = {
             viewModel.addRoutine(name.trim())

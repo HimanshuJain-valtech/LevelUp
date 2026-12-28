@@ -3,8 +3,9 @@ package com.levelup2027.ui.today
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -15,9 +16,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -28,8 +29,10 @@ import com.levelup2027.domain.PlannedBlock
 import com.levelup2027.ui.BlockEditorSheet
 import com.levelup2027.ui.ButtonRow
 import com.levelup2027.ui.DropdownPicker
+import com.levelup2027.ui.GameOutlinedButton
 import com.levelup2027.ui.MessageEffect
 import com.levelup2027.ui.NewBlock
+import com.levelup2027.ui.PageTitle
 import com.levelup2027.ui.ScreenColumn
 import com.levelup2027.ui.TimeDialog
 import com.levelup2027.ui.formatDate
@@ -37,6 +40,7 @@ import com.levelup2027.ui.formatTime
 import com.levelup2027.ui.life.ChoresCard
 import com.levelup2027.ui.life.LifeViewModel
 import com.levelup2027.ui.life.ReviewCard
+import java.time.LocalTime
 
 @Composable
 fun TodayScreen(container: AppContainer, snackbar: SnackbarHostState) {
@@ -66,7 +70,21 @@ fun TodayScreen(container: AppContainer, snackbar: SnackbarHostState) {
 
     ScreenColumn {
         DayHeader(state, viewModel)
-        ProgressCard(state)
+        StatPills(state)
+        TodayHero(state)
+
+        val done = state.rows.count { it.log != null }
+        Text(
+            stringResource(
+                if (state.date == state.today) R.string.quests_today else R.string.quests_day,
+                done,
+                state.rows.size,
+            ),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        if (state.isFuture) Text(stringResource(R.string.future_no_log))
+        HabitGrid(state, viewModel::tapLevel, viewModel::setSleep)
+
         state.suggestion?.let { suggestion ->
             SuggestionCard(
                 suggestion,
@@ -74,17 +92,11 @@ fun TodayScreen(container: AppContainer, snackbar: SnackbarHostState) {
                 onNotNow = viewModel::dismiss,
             )
         }
-
         val cards = life?.takeIf { state.date == state.today }
-        cards?.let { ReviewCard(it, lifeViewModel) }
-
-        Text(stringResource(R.string.habits), style = MaterialTheme.typography.titleLarge)
-        if (state.isFuture) Text(stringResource(R.string.future_no_log))
-        state.rows.forEach { row ->
-            HabitCard(row, enabled = !state.isFuture) { viewModel.tapLevel(row, it) }
+        cards?.let {
+            ReviewCard(it, lifeViewModel)
+            ChoresCard(it, lifeViewModel)
         }
-        SleepCard(state, viewModel::setSleep)
-        cards?.let { ChoresCard(it, lifeViewModel) }
 
         Text(stringResource(R.string.plan), style = MaterialTheme.typography.titleLarge)
         if (state.isPast) Text(stringResource(R.string.past_read_only))
@@ -94,10 +106,10 @@ fun TodayScreen(container: AppContainer, snackbar: SnackbarHostState) {
             BlockRow(block, editable = !state.isPast) { editing = block }
         }
         if (!state.isPast) {
-            OutlinedButton(onClick = { adding = true }) { Text(stringResource(R.string.add_block)) }
+            GameOutlinedButton(onClick = { adding = true }) { Text(stringResource(R.string.add_block)) }
         }
         if (state.date == state.today && state.settings.lateSuggestions) {
-            OutlinedButton(onClick = { pickingFinish = true }) { Text(stringResource(R.string.finished_late)) }
+            GameOutlinedButton(onClick = { pickingFinish = true }) { Text(stringResource(R.string.finished_late)) }
         }
     }
 
@@ -188,22 +200,33 @@ fun TodayScreen(container: AppContainer, snackbar: SnackbarHostState) {
 
 @Composable
 private fun DayHeader(state: TodayState, viewModel: TodayViewModel) {
-    val previous = stringResource(R.string.previous_day)
-    val next = stringResource(R.string.next_day)
+    if (state.date == state.today) {
+        val greeting = when (LocalTime.now().hour) {
+            in 4..11 -> R.string.greeting_morning
+            in 12..16 -> R.string.greeting_afternoon
+            else -> R.string.greeting_evening
+        }
+        PageTitle(stringResource(greeting))
+    }
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        TextButton(
-            onClick = { viewModel.shiftDay(-1) },
-            modifier = Modifier.semantics { contentDescription = previous },
-        ) { Text("‹") }
+        IconButton(onClick = { viewModel.shiftDay(-1) }) {
+            Icon(
+                painterResource(R.drawable.ic_chevron_left),
+                contentDescription = stringResource(R.string.previous_day),
+            )
+        }
         Text(
             formatDate(state.date),
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
         )
-        TextButton(
-            onClick = { viewModel.shiftDay(1) },
-            modifier = Modifier.semantics { contentDescription = next },
-        ) { Text("›") }
+        IconButton(onClick = { viewModel.shiftDay(1) }) {
+            Icon(
+                painterResource(R.drawable.ic_chevron_right),
+                contentDescription = stringResource(R.string.next_day),
+            )
+        }
     }
     ButtonRow {
         val name = state.template?.name ?: stringResource(R.string.no_day_type)

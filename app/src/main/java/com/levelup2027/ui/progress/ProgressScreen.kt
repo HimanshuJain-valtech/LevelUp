@@ -1,5 +1,6 @@
 package com.levelup2027.ui.progress
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
@@ -30,11 +31,13 @@ import com.levelup2027.domain.Period
 import com.levelup2027.domain.WeightAdvice
 import com.levelup2027.domain.WeightTrend
 import com.levelup2027.ui.BarChart
+import com.levelup2027.ui.CategoryColors
 import com.levelup2027.ui.ChartSeries
 import com.levelup2027.ui.ChipRow
 import com.levelup2027.ui.LineChart
 import com.levelup2027.ui.MessageEffect
 import com.levelup2027.ui.MetricSection
+import com.levelup2027.ui.PageTitle
 import com.levelup2027.ui.ScreenColumn
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.life.LifeState
@@ -71,11 +74,7 @@ fun ProgressScreen(container: AppContainer, snackbar: SnackbarHostState) {
     val start = ConsistencyStats.shift(period, current, -back.toLong())
 
     ScreenColumn {
-        Text(
-            stringResource(R.string.tab_progress),
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
+        PageTitle(stringResource(R.string.tab_progress))
         ChipRow(
             listOf(Period.WEEK to stringResource(R.string.week), Period.MONTH to stringResource(R.string.month)),
             period,
@@ -173,17 +172,13 @@ private fun PeriodCharts(state: LifeState, period: Period, start: Long) {
     val colors = MaterialTheme.colorScheme
 
     val xp = buckets.map { ConsistencyStats.xpByCategory(data, it) }
-    val categoryColors = mapOf(
-        Category.FITNESS to colors.primary,
-        Category.MIND to colors.tertiary,
-        Category.CAREER to colors.secondary,
-        Category.LIFE to colors.outline,
-    )
+    // The darker shade on light cards, the lighter one on dark cards.
+    val dark = isSystemInDarkTheme()
     val categories = Category.entries.map { category ->
         ChartSeries(
             stringResource(category.labelRes()),
             xp.map { day -> day?.let { (it[category] ?: 0).toDouble() } },
-            categoryColors.getValue(category),
+            CategoryColors.of(category).let { if (dark) it.fill else it.edge },
         )
     }
     BarChart(stringResource(R.string.chart_xp), stringResource(R.string.unit_xp), labels, categories, stacked = true)

@@ -1,7 +1,6 @@
 package com.levelup2027.ui.life
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -13,6 +12,7 @@ import androidx.compose.ui.res.stringResource
 import com.levelup2027.R
 import com.levelup2027.domain.ConsistencyStats
 import com.levelup2027.domain.Period
+import com.levelup2027.ui.GameOutlinedButton
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.formatDate
 
@@ -28,7 +28,7 @@ fun ReviewsPage(state: LifeState, viewModel: LifeViewModel) {
         R.string.review_this_month to (Period.MONTH to month),
         R.string.review_last_month to (Period.MONTH to ConsistencyStats.shift(Period.MONTH, month, -1)),
     ).forEach { (label, target) ->
-        OutlinedButton(onClick = { open = target }) { Text(stringResource(label)) }
+        GameOutlinedButton(onClick = { open = target }) { Text(stringResource(label)) }
     }
 
     Text(stringResource(R.string.saved_reviews), style = MaterialTheme.typography.titleLarge)

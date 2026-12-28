@@ -1,7 +1,6 @@
 package com.levelup2027.ui
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,7 +33,7 @@ fun MetricSection(
     Text(title, style = MaterialTheme.typography.titleLarge)
     val value = parseDecimal(text)?.takeIf { it > 0.0 && it <= 500.0 }
     DecimalEntry(label, text) { text = it }
-    OutlinedButton(enabled = value != null, onClick = {
+    GameButton(enabled = value != null, onClick = {
         value?.let { onAdd(today, it) }
         text = ""
     }) { Text(stringResource(R.string.add_item, title)) }

@@ -1,9 +1,6 @@
 package com.levelup2027.ui.quests
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -11,7 +8,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.levelup2027.R
 import com.levelup2027.data.Challenge
@@ -23,9 +19,11 @@ import com.levelup2027.ui.ButtonRow
 import com.levelup2027.ui.ChipRow
 import com.levelup2027.ui.DateButton
 import com.levelup2027.ui.DropdownPicker
+import com.levelup2027.ui.GameButton
 import com.levelup2027.ui.NumberEntry
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.TextEntry
+import com.levelup2027.ui.XpBar
 import com.levelup2027.ui.formatDate
 import com.levelup2027.ui.life.EditDialog
 import com.levelup2027.ui.life.LifeState
@@ -47,7 +45,7 @@ fun ChallengesPage(state: LifeState, viewModel: LifeViewModel) {
     var editing by remember { mutableStateOf<Challenge?>(null) }
     val challenges = state.data.plan.challenges
 
-    OutlinedButton(onClick = {
+    GameButton(onClick = {
         editing = Challenge(
             viewModel.newId(),
             "",
@@ -77,9 +75,9 @@ fun ChallengesPage(state: LifeState, viewModel: LifeViewModel) {
                     Text(stringResource(R.string.manual_note))
                 } else {
                     val target = challenge.target.coerceAtLeast(1)
-                    LinearProgressIndicator(
-                        progress = { (value.toFloat() / target).coerceAtMost(1f) },
-                        modifier = Modifier.fillMaxWidth(),
+                    XpBar(
+                        value.toFloat() / target,
+                        stringResource(R.string.challenge_progress, value, challenge.target),
                     )
                     Text(stringResource(R.string.challenge_progress, value, challenge.target))
                     if (value >= challenge.target) {

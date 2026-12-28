@@ -3,8 +3,6 @@ package com.levelup2027.ui.more
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -15,6 +13,8 @@ import com.levelup2027.R
 import com.levelup2027.data.BackupProblem
 import com.levelup2027.data.BackupResult
 import com.levelup2027.ui.ConfirmDialog
+import com.levelup2027.ui.GameButton
+import com.levelup2027.ui.GameOutlinedButton
 import com.levelup2027.ui.formatDate
 import java.time.Instant
 import java.time.LocalDate
@@ -55,16 +55,16 @@ fun BackupPage(state: MoreState, viewModel: MoreViewModel) {
             stringResource(R.string.last_backup, formatDate(day.toEpochDay()))
         },
     )
-    Button(onClick = { export.launch("levelup-backup-${LocalDate.now()}.json") }) {
+    GameButton(onClick = { export.launch("levelup-backup-${LocalDate.now()}.json") }) {
         Text(stringResource(R.string.export_backup))
     }
-    OutlinedButton(onClick = { open.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.restore_backup)) }
-    OutlinedButton(onClick = { csv.launch("levelup-habits-${LocalDate.now()}.csv") }) {
+    GameOutlinedButton(onClick = { open.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.restore_backup)) }
+    GameOutlinedButton(onClick = { csv.launch("levelup-habits-${LocalDate.now()}.csv") }) {
         Text(stringResource(R.string.export_csv))
     }
 
     if (hasSafetyCopy) {
-        OutlinedButton(onClick = viewModel::readSafetyCopy) { Text(stringResource(R.string.before_restore)) }
+        GameOutlinedButton(onClick = viewModel::readSafetyCopy) { Text(stringResource(R.string.before_restore)) }
     }
 
     when (val result = preview) {

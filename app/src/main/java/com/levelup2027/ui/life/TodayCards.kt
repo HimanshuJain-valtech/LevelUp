@@ -1,6 +1,5 @@
 package com.levelup2027.ui.life
 
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -15,6 +14,7 @@ import com.levelup2027.domain.ConsistencyStats
 import com.levelup2027.domain.Period
 import com.levelup2027.domain.ReviewFacts
 import com.levelup2027.ui.ButtonRow
+import com.levelup2027.ui.GameButton
 import com.levelup2027.ui.SectionCard
 
 /** The Sunday nudge. It can be put away for the week. */
@@ -29,7 +29,7 @@ fun ReviewCard(state: LifeState, viewModel: LifeViewModel) {
             Text(stringResource(R.string.weekly_review), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.review_invite))
             ButtonRow {
-                Button(onClick = { open = true }) { Text(stringResource(R.string.start)) }
+                GameButton(onClick = { open = true }) { Text(stringResource(R.string.start)) }
                 TextButton(onClick = {
                     viewModel.updateSettings {
                         it.copy(dismissedSuggestions = it.dismissedSuggestions + dismissId)

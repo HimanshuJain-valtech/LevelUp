@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,13 +20,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.levelup2027.R
-import com.levelup2027.ui.ButtonRow
 import com.levelup2027.domain.CoachApply
 import com.levelup2027.domain.CoachItem
 import com.levelup2027.domain.CoachRoutine
 import com.levelup2027.domain.ExerciseUnit
 import com.levelup2027.domain.RoutineValidator
+import com.levelup2027.ui.ButtonRow
 import com.levelup2027.ui.ChipRow
+import com.levelup2027.ui.GameButton
 import com.levelup2027.ui.NumberEntry
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.TextEntry
@@ -126,7 +126,7 @@ fun CoachReview(data: CoachData, draft: CoachRoutine, replacedId: String?, viewM
     ProblemList(problems)
 
     if (replaced != null) Text(stringResource(R.string.coach_apply_hint, replaced.name))
-    Button(enabled = problems.isEmpty(), onClick = viewModel::apply) { Text(stringResource(R.string.apply)) }
+    GameButton(enabled = problems.isEmpty(), onClick = viewModel::apply) { Text(stringResource(R.string.apply)) }
     TextButton(onClick = viewModel::discardDraft) { Text(stringResource(R.string.coach_discard)) }
 
     editing?.let { index ->

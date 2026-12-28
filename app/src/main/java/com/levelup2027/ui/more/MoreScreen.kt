@@ -3,7 +3,6 @@ package com.levelup2027.ui.more
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,7 +19,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.levelup2027.BuildConfig
 import com.levelup2027.R
 import com.levelup2027.data.AppContainer
+import com.levelup2027.ui.ChipRow
+import com.levelup2027.ui.GameOutlinedButton
+import com.levelup2027.ui.MenuTile
 import com.levelup2027.ui.MessageEffect
+import com.levelup2027.ui.PageTitle
 import com.levelup2027.ui.ScreenColumn
 import com.levelup2027.ui.coach.CoachSetup
 import com.levelup2027.ui.life.BooksPage
@@ -37,21 +40,21 @@ private enum class MoreGroup(val title: Int) {
     APP(R.string.group_app),
 }
 
-private enum class MorePage(val title: Int, val group: MoreGroup?) {
-    HOME(R.string.tab_more, null),
-    TIMETABLE(R.string.timetable, MoreGroup.PLAN),
-    HABITS(R.string.habits, MoreGroup.PLAN),
-    RULES(R.string.rules, MoreGroup.PLAN),
-    CHORES(R.string.home_and_grooming, MoreGroup.LIFE),
-    MEALS(R.string.meals, MoreGroup.LIFE),
-    CAREER(R.string.category_career, MoreGroup.LIFE),
-    BOOKS(R.string.books, MoreGroup.LIFE),
-    TRIPS(R.string.trips, MoreGroup.LIFE),
-    REVIEWS(R.string.reviews, MoreGroup.LIFE),
-    REMINDERS(R.string.reminders, MoreGroup.APP),
-    HEALTH(R.string.health_connect, MoreGroup.APP),
-    COACH(R.string.coach_setup, MoreGroup.APP),
-    BACKUP(R.string.backup, MoreGroup.APP),
+private enum class MorePage(val title: Int, val group: MoreGroup?, val icon: Int) {
+    HOME(R.string.tab_more, null, R.drawable.ic_tab_more),
+    TIMETABLE(R.string.timetable, MoreGroup.PLAN, R.drawable.ic_calendar),
+    HABITS(R.string.habits, MoreGroup.PLAN, R.drawable.ic_list),
+    RULES(R.string.rules, MoreGroup.PLAN, R.drawable.ic_sliders),
+    CHORES(R.string.home_and_grooming, MoreGroup.LIFE, R.drawable.ic_home),
+    MEALS(R.string.meals, MoreGroup.LIFE, R.drawable.ic_bowl),
+    CAREER(R.string.category_career, MoreGroup.LIFE, R.drawable.ic_briefcase),
+    BOOKS(R.string.books, MoreGroup.LIFE, R.drawable.ic_book),
+    TRIPS(R.string.trips, MoreGroup.LIFE, R.drawable.ic_pin),
+    REVIEWS(R.string.reviews, MoreGroup.LIFE, R.drawable.ic_pencil),
+    REMINDERS(R.string.reminders, MoreGroup.APP, R.drawable.ic_bell),
+    HEALTH(R.string.health_connect, MoreGroup.APP, R.drawable.ic_heart),
+    COACH(R.string.coach_setup, MoreGroup.APP, R.drawable.ic_sparkle),
+    BACKUP(R.string.backup, MoreGroup.APP, R.drawable.ic_download),
 }
 
 @Composable
@@ -77,22 +80,26 @@ fun MoreScreen(container: AppContainer, snackbar: SnackbarHostState) {
         if (page != MorePage.HOME) {
             TextButton(onClick = { page = MorePage.HOME }) { Text(stringResource(R.string.back)) }
         }
-        Text(
-            stringResource(page.title),
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
+        PageTitle(stringResource(page.title))
         when (page) {
             MorePage.HOME -> {
+                Text(stringResource(R.string.appearance), style = MaterialTheme.typography.titleLarge)
+                val mode = state.settings.themeMode.takeIf { it == "LIGHT" || it == "DARK" } ?: "SYSTEM"
+                ChipRow(
+                    listOf(
+                        "SYSTEM" to stringResource(R.string.theme_system),
+                        "LIGHT" to stringResource(R.string.theme_light),
+                        "DARK" to stringResource(R.string.theme_dark),
+                    ),
+                    mode,
+                ) { picked -> lifeViewModel.updateSettings { it.copy(themeMode = picked) } }
                 MoreGroup.entries.forEach { group ->
                     Text(stringResource(group.title), style = MaterialTheme.typography.titleLarge)
                     MorePage.entries.filter { it.group == group }.forEach { target ->
-                        OutlinedButton(onClick = { page = target }, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(target.title))
-                        }
+                        MenuTile(target.icon, stringResource(target.title)) { page = target }
                     }
                 }
-                OutlinedButton(onClick = viewModel::undo, modifier = Modifier.fillMaxWidth()) {
+                GameOutlinedButton(onClick = viewModel::undo, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.undo_last))
                 }
                 Text(stringResource(R.string.version_label, BuildConfig.VERSION_NAME))

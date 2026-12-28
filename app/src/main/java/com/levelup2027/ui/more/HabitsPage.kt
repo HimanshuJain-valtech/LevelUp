@@ -11,7 +11,6 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -32,6 +31,8 @@ import com.levelup2027.domain.HabitIds
 import com.levelup2027.domain.HabitStatus
 import com.levelup2027.ui.ConfirmDialog
 import com.levelup2027.ui.DropdownPicker
+import com.levelup2027.ui.GameButton
+import com.levelup2027.ui.GameOutlinedButton
 import com.levelup2027.ui.NumberEntry
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.SwitchRow
@@ -71,7 +72,7 @@ fun HabitsPage(state: MoreState, viewModel: MoreViewModel) {
     // Archived habits go last so reordering only moves the others.
     val habits = state.plan.habits.sortedBy { it.status == HabitStatus.ARCHIVED }
 
-    OutlinedButton(onClick = { editing = NewHabit }) { Text(stringResource(R.string.new_habit)) }
+    GameButton(onClick = { editing = NewHabit }) { Text(stringResource(R.string.new_habit)) }
     habits.forEach { habit ->
         val up = stringResource(R.string.move_up, habit.name)
         val down = stringResource(R.string.move_down, habit.name)
@@ -164,7 +165,7 @@ private fun HabitDialog(habit: Habit, onDismiss: () -> Unit, onSave: (Habit) -> 
                 NumberEntry(stringResource(R.string.days_target), target) { target = it }
                 val from = suggestFrom
                 val fromText = if (from == null) stringResource(R.string.not_set) else formatDate(from)
-                OutlinedButton(onClick = { pickingDate = true }) {
+                GameOutlinedButton(onClick = { pickingDate = true }) {
                     Text(stringResource(R.string.suggest_from, fromText))
                 }
                 if (from != null) {

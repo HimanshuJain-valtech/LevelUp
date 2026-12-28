@@ -1,7 +1,6 @@
 package com.levelup2027.ui.train
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -17,22 +16,23 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.levelup2027.R
 import com.levelup2027.data.AppContainer
 import com.levelup2027.ui.MessageEffect
+import com.levelup2027.ui.PageTitle
 import com.levelup2027.ui.ScreenColumn
 import com.levelup2027.ui.coach.CoachPage
 import com.levelup2027.ui.coach.CoachSetup
 import com.levelup2027.ui.coach.CoachViewModel
 
-enum class TrainPage(val title: Int) {
-    HOME(R.string.tab_train),
-    RUN_PLAN(R.string.run_plan),
-    RUNS(R.string.run_log),
-    ROUTINES(R.string.routines),
-    ROUTINE(R.string.edit_routine),
-    SESSION(R.string.strength_session),
-    EVENTS(R.string.events),
-    BESTS(R.string.personal_bests),
-    COACH(R.string.coach),
-    COACH_SETUP(R.string.coach_setup),
+enum class TrainPage(val title: Int, val icon: Int) {
+    HOME(R.string.tab_train, R.drawable.ic_tab_train),
+    RUN_PLAN(R.string.run_plan, R.drawable.ic_calendar),
+    RUNS(R.string.run_log, R.drawable.ic_run),
+    ROUTINES(R.string.routines, R.drawable.ic_dumbbell),
+    ROUTINE(R.string.edit_routine, R.drawable.ic_dumbbell),
+    SESSION(R.string.strength_session, R.drawable.ic_dumbbell),
+    EVENTS(R.string.events, R.drawable.ic_flag),
+    BESTS(R.string.personal_bests, R.drawable.ic_trophy),
+    COACH(R.string.coach, R.drawable.ic_sparkle),
+    COACH_SETUP(R.string.coach_setup, R.drawable.ic_sparkle),
 }
 
 @Composable
@@ -62,11 +62,7 @@ fun TrainScreen(container: AppContainer, snackbar: SnackbarHostState) {
         if (page != TrainPage.HOME) {
             TextButton(onClick = { page = parent }) { Text(stringResource(R.string.back)) }
         }
-        Text(
-            stringResource(page.title),
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
+        PageTitle(stringResource(page.title))
         when (page) {
             TrainPage.HOME -> TrainHome(state, viewModel, ::open)
             TrainPage.RUN_PLAN -> RunPlanPage(state, viewModel)

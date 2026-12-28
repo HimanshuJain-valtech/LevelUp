@@ -31,6 +31,12 @@ data class AppSettings(
     val coachEquipment: String = "",
     /** Providers for which the user has seen what is sent. */
     val coachPreviewSeen: Set<String> = emptySet(),
+    /** "SYSTEM", "LIGHT" or "DARK". Anything else behaves as SYSTEM. */
+    val themeMode: String = "SYSTEM",
+    // What has already been celebrated; null means not recorded yet.
+    val celebratedLevel: Int? = null,
+    val celebratedBadges: Set<String>? = null,
+    val celebratedDay: Long? = null,
 )
 
 object BackupReminder {

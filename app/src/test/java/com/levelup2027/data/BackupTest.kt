@@ -4,7 +4,9 @@ import com.levelup2027.domain.AppSettings
 import com.levelup2027.domain.Category
 import com.levelup2027.domain.HabitStatus
 import com.levelup2027.domain.Level
+import kotlinx.serialization.decodeFromString
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class BackupTest {
@@ -30,6 +32,15 @@ class BackupTest {
     @Test
     fun roundTrip() {
         assertEquals(BackupResult.Ok(good), BackupCodec.decode(BackupCodec.encode(good)))
+    }
+
+    @Test
+    fun settingsWithoutTheNewFieldsUseDefaults() {
+        val settings = AppJson.decodeFromString<AppSettings>("{\"dailyCap\":100}")
+        assertEquals("SYSTEM", settings.themeMode)
+        assertNull(settings.celebratedLevel)
+        assertNull(settings.celebratedBadges)
+        assertNull(settings.celebratedDay)
     }
 
     @Test

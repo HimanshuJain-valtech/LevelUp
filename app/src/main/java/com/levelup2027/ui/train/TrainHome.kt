@@ -1,9 +1,6 @@
 package com.levelup2027.ui.train
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -11,15 +8,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.levelup2027.R
-import com.levelup2027.ui.ButtonRow
 import com.levelup2027.data.RunLog
 import com.levelup2027.domain.EventType
 import com.levelup2027.domain.LoadCheck
 import com.levelup2027.domain.LoadWarning
 import com.levelup2027.domain.RoutinePlan
+import com.levelup2027.ui.ButtonRow
+import com.levelup2027.ui.GameButton
+import com.levelup2027.ui.GameOutlinedButton
+import com.levelup2027.ui.MenuTile
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.formatDate
 import java.time.LocalDate
@@ -72,8 +71,12 @@ fun TrainHome(state: TrainState, viewModel: TrainViewModel, open: (TrainPage, St
             }
         }
     }
-    OutlinedButton(onClick = { logging = newRun(viewModel.newId(), today, 3000) }) {
-        Text(stringResource(R.string.log_run))
+    val logRun = { logging = newRun(viewModel.newId(), today, 3000) }
+    // The main action: the strength session if there is one today, else logging a run.
+    if (RoutinePlan.routine(today, state.plan) == null) {
+        GameButton(onClick = logRun) { Text(stringResource(R.string.log_run)) }
+    } else {
+        GameOutlinedButton(onClick = logRun) { Text(stringResource(R.string.log_run)) }
     }
 
     Text(stringResource(R.string.strength), style = MaterialTheme.typography.titleLarge)
@@ -81,7 +84,7 @@ fun TrainHome(state: TrainState, viewModel: TrainViewModel, open: (TrainPage, St
     if (routine == null) {
         Text(stringResource(R.string.no_routine_today))
     } else {
-        Button(onClick = { open(TrainPage.SESSION, routine.id) }) {
+        GameButton(onClick = { open(TrainPage.SESSION, routine.id) }) {
             Text(stringResource(R.string.start_session, routine.name))
         }
     }
@@ -94,7 +97,7 @@ fun TrainHome(state: TrainState, viewModel: TrainViewModel, open: (TrainPage, St
         SectionCard {
             Text(stringResource(R.string.add_friday, mondayRoutine.name))
             ButtonRow {
-                Button(onClick = { viewModel.assignDay(5, mondayRoutine.id) }) { Text(stringResource(R.string.apply)) }
+                GameButton(onClick = { viewModel.assignDay(5, mondayRoutine.id) }) { Text(stringResource(R.string.apply)) }
                 TextButton(onClick = { viewModel.dismiss(FRIDAY_SUGGESTION) }) { Text(stringResource(R.string.ignore)) }
             }
         }
@@ -108,9 +111,7 @@ fun TrainHome(state: TrainState, viewModel: TrainViewModel, open: (TrainPage, St
         TrainPage.BESTS,
         TrainPage.COACH,
     ).forEach {
-        OutlinedButton(onClick = { open(it, "") }, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(it.title))
-        }
+        MenuTile(it.icon, stringResource(it.title)) { open(it, "") }
     }
 
     logging?.let { run ->

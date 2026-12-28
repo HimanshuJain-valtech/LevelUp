@@ -15,7 +15,7 @@ Personal Android app (Kotlin, Compose, Material 3). One `app` module, package `c
   - `data/`: entities (`Entities`, `TrainEntities`, `LifeEntities`), DAOs, `PlanTables` (read/replace all of `PlanData`), repositories, settings, backup (`BackupCodec`, `BackupChecks`), `AppContainer` (manual DI); `data/health/` Health Connect (read only)
   - `reminders/`: WorkManager scheduler, worker, boot receiver
   - `ai/`: `KeyVault`, `CoachService`, one file per SDK (`ClaudeProvider`, `OpenAiProvider`); pure coach logic is in `domain/Coach*` and `RoutineValidator`
-  - `ui/`: Compose; `today/`, `train/`, `progress/`, `quests/`, `life/`, `more/`, `coach/`; shared `Components.kt`, `Inputs.kt`, `Charts.kt`, `Metrics.kt`
+  - `ui/`: Compose; `today/`, `train/`, `progress/`, `quests/`, `life/`, `more/`, `coach/`; shared `Components.kt`, `GameComponents.kt`, `Inputs.kt`, `Charts.kt`, `Metrics.kt`, `Theme.kt`, `CategoryColors.kt`, `Confetti.kt`, `Celebrations.kt`
 - `assets/seed/plan.json` (version 1) and `plan2.json` (training, life, reminders). Seeding only inserts missing rows.
 - Room schemas are exported to `app/schemas` (commit them). CI needs `1.json`.
 
@@ -36,3 +36,8 @@ Personal Android app (Kotlin, Compose, Material 3). One `app` module, package `c
 - Room is at version 2: any schema change needs a version bump and a migration, never a destructive fallback.
 - API keys exist only in `KeyVault`: never in settings, state, logs, backups or exception text. SDK exceptions become `CoachError` inside the provider file.
 - Lint ignores for library jars go in `app/lint.xml`, scoped to the jar.
+- Look: "Bright adventure". Use `GameButton`/`GameOutlinedButton`, `SectionCard`, `ChunkyCard`, `MenuTile`, `PageTitle`, `XpBar`; category colours only via `CategoryColors` (no coloured text on cards).
+- Icons are our own 24dp stroke vectors, tinted by `Icon`. No emoji, fonts or icon libraries.
+- Colour is never the only signal; targets 48dp+; no movement or confetti when `motionEnabled()` is false.
+- `themeMode` is applied by `MainActivity` through `UiModeManager`; the theme follows the system configuration.
+- Celebrations: rules in `domain/CelebrationRules`, one app-level host. Marks are saved before the dialog and only move forward.

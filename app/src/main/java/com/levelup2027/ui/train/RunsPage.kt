@@ -1,7 +1,6 @@
 package com.levelup2027.ui.train
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -11,10 +10,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.levelup2027.R
-import com.levelup2027.ui.ButtonRow
 import com.levelup2027.data.RunLog
 import com.levelup2027.domain.DataSource
+import com.levelup2027.ui.ButtonRow
 import com.levelup2027.ui.ConfirmDialog
+import com.levelup2027.ui.GameButton
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.formatDate
 
@@ -23,7 +23,7 @@ fun RunsPage(state: TrainState, viewModel: TrainViewModel) {
     var editing by remember { mutableStateOf<RunLog?>(null) }
     var deleting by remember { mutableStateOf<RunLog?>(null) }
 
-    OutlinedButton(onClick = { editing = newRun(viewModel.newId(), state.today, 3000) }) {
+    GameButton(onClick = { editing = newRun(viewModel.newId(), state.today, 3000) }) {
         Text(stringResource(R.string.log_run))
     }
     if (state.runs.isEmpty()) Text(stringResource(R.string.no_runs_logged))

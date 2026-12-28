@@ -5,9 +5,7 @@ import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,6 +30,8 @@ import com.levelup2027.data.AppContainer
 import com.levelup2027.ui.ChipRow
 import com.levelup2027.ui.ConfirmDialog
 import com.levelup2027.ui.DropdownPicker
+import com.levelup2027.ui.GameButton
+import com.levelup2027.ui.GameOutlinedButton
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.TextEntry
 
@@ -92,7 +92,7 @@ fun CoachSetup(container: AppContainer) {
         if (ui.keySaveFailed) {
             Text(stringResource(R.string.coach_key_save_failed), color = MaterialTheme.colorScheme.error)
         }
-        Button(
+        GameButton(
             enabled = typed.isNotBlank(),
             onClick = {
                 viewModel.saveKey(provider, typed)
@@ -118,12 +118,12 @@ fun CoachSetup(container: AppContainer) {
     SectionCard {
         var model by remember(provider, data.model) { mutableStateOf(data.model) }
         TextEntry(stringResource(R.string.coach_model), model) { model = it }
-        OutlinedButton(
+        GameOutlinedButton(
             enabled = model.trim() != data.model,
             onClick = { viewModel.saveModel(provider, model) },
         ) { Text(stringResource(R.string.save)) }
         if (provider == CoachProviderId.OPENAI) {
-            OutlinedButton(enabled = !ui.busy, onClick = viewModel::loadModels) {
+            GameOutlinedButton(enabled = !ui.busy, onClick = viewModel::loadModels) {
                 Text(stringResource(R.string.coach_load_models))
             }
             if (ui.models.isNotEmpty()) {
@@ -134,7 +134,7 @@ fun CoachSetup(container: AppContainer) {
         }
     }
 
-    Button(enabled = !ui.busy, onClick = viewModel::test) { Text(stringResource(R.string.coach_test)) }
+    GameButton(enabled = !ui.busy, onClick = viewModel::test) { Text(stringResource(R.string.coach_test)) }
     if (ui.busy) {
         Text(stringResource(R.string.coach_waiting))
         TextButton(onClick = viewModel::cancel) { Text(stringResource(R.string.cancel)) }

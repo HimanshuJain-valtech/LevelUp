@@ -20,6 +20,13 @@ object XpEngine {
         if (restDay && habitId == HabitIds.MOVE) add(Level.REST)
     }
 
+    /** The level a single tap logs. [levels] must not be empty. */
+    fun defaultLevel(levels: List<Level>): Level = when {
+        Level.REST in levels -> Level.REST
+        Level.NORMAL in levels -> Level.NORMAL
+        else -> levels.first()
+    }
+
     /** One log per habit counts, then the day's cap applies. */
     fun dayTotal(logs: List<HabitLog>, cap: Int): Int =
         min(logs.distinctBy { it.habitId }.sumOf { it.xp }, cap)

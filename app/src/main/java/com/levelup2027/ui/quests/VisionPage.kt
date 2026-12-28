@@ -1,7 +1,6 @@
 package com.levelup2027.ui.quests
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -14,6 +13,7 @@ import com.levelup2027.R
 import com.levelup2027.data.VisionItem
 import com.levelup2027.domain.RoadmapArea
 import com.levelup2027.ui.DropdownPicker
+import com.levelup2027.ui.GameButton
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.TextEntry
 import com.levelup2027.ui.life.EditDialog
@@ -25,7 +25,7 @@ fun VisionPage(state: LifeState, viewModel: LifeViewModel) {
     var editing by remember { mutableStateOf<VisionItem?>(null) }
     val items = state.data.plan.visionItems
 
-    OutlinedButton(onClick = {
+    GameButton(onClick = {
         editing = VisionItem(viewModel.newId(), RoadmapArea.PERSONAL, "", "", items.size)
     }) { Text(stringResource(R.string.add_vision)) }
     if (items.isEmpty()) Text(stringResource(R.string.nothing_yet))

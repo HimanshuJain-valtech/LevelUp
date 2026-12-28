@@ -1,7 +1,6 @@
 package com.levelup2027.ui.life
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,6 +18,7 @@ import com.levelup2027.domain.MealSlot
 import com.levelup2027.ui.ButtonRow
 import com.levelup2027.ui.ChipRow
 import com.levelup2027.ui.DropdownPicker
+import com.levelup2027.ui.GameButton
 import com.levelup2027.ui.NumberEntry
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.TextEntry
@@ -79,7 +79,7 @@ fun MealsPage(state: LifeState, viewModel: LifeViewModel) {
     }
 
     Text(stringResource(R.string.all_meals), style = MaterialTheme.typography.titleLarge)
-    OutlinedButton(onClick = {
+    GameButton(onClick = {
         editing = Meal(viewModel.newId(), "", MealSlot.LUNCH, 0, 0, sort = plan.meals.size)
     }) { Text(stringResource(R.string.add_meal)) }
     plan.meals.sortedBy { it.archived }.forEach { meal ->

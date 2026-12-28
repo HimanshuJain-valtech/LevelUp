@@ -1,55 +1,88 @@
 package com.levelup2027.ui.quests
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.levelup2027.R
 import com.levelup2027.domain.Badge
-import com.levelup2027.ui.SectionCard
+import com.levelup2027.ui.CardShape
+import com.levelup2027.ui.OnReward
+import com.levelup2027.ui.RewardYellow
+import com.levelup2027.ui.TileGrid
 import com.levelup2027.ui.formatDate
+import com.levelup2027.ui.labelRes
 import com.levelup2027.ui.life.LifeState
-
-private fun Badge.labelRes(): Int = when (this) {
-    Badge.FIRST_LOG -> R.string.badge_first_log
-    Badge.STREAK_2 -> R.string.badge_streak_2
-    Badge.STREAK_4 -> R.string.badge_streak_4
-    Badge.STREAK_8 -> R.string.badge_streak_8
-    Badge.STREAK_12 -> R.string.badge_streak_12
-    Badge.STREAK_26 -> R.string.badge_streak_26
-    Badge.LEVEL_5 -> R.string.badge_level_5
-    Badge.LEVEL_10 -> R.string.badge_level_10
-    Badge.LEVEL_20 -> R.string.badge_level_20
-    Badge.LEVEL_30 -> R.string.badge_level_30
-    Badge.RUN_5K -> R.string.badge_run_5k
-    Badge.RUN_10K -> R.string.badge_run_10k
-    Badge.RACE_10K -> R.string.badge_race_10k
-    Badge.PUSHUP_10 -> R.string.badge_pushup_10
-    Badge.PULLUP_1 -> R.string.badge_pullup_1
-    Badge.HANG_60 -> R.string.badge_hang_60
-    Badge.KRIYA_10 -> R.string.badge_kriya_10
-    Badge.KRIYA_50 -> R.string.badge_kriya_50
-    Badge.KRIYA_100 -> R.string.badge_kriya_100
-    Badge.BOOKS_5 -> R.string.badge_books_5
-    Badge.TRIPS_6 -> R.string.badge_trips_6
-    Badge.OBSTACLE -> R.string.badge_obstacle
-}
 
 @Composable
 fun BadgesPage(state: LifeState) {
     val earned = state.data.badges.associate { it.badgeId to it.date }
+    val columns = if (LocalDensity.current.fontScale >= 1.3f) 1 else 2
     // Earned ones first.
-    Badge.entries.sortedBy { if (it.id in earned) 0 else 1 }.forEach { badge ->
-        SectionCard {
-            Text(stringResource(badge.labelRes()), style = MaterialTheme.typography.titleSmall)
-            val date = earned[badge.id]
-            Text(
-                if (date == null) {
-                    stringResource(R.string.badge_not_yet)
-                } else {
-                    stringResource(R.string.badge_earned_on, formatDate(date))
-                },
+    TileGrid(Badge.entries.sortedBy { if (it.id in earned) 0 else 1 }, columns) { badge, modifier ->
+        Medal(badge, earned[badge.id], modifier)
+    }
+}
+
+/** A yellow medal once earned; an outline with a lock until then. */
+@Composable
+private fun Medal(badge: Badge, date: Long?, modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = modifier
+            .clip(CardShape)
+            .background(colors.surface)
+            .border(2.dp, colors.outlineVariant, CardShape)
+            .padding(12.dp)
+            .semantics(mergeDescendants = true) { },
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        val circle = if (date == null) {
+            Modifier.border(2.dp, colors.outline, CircleShape)
+        } else {
+            Modifier.background(RewardYellow, CircleShape)
+        }
+        Box(modifier = Modifier.size(64.dp).then(circle), contentAlignment = Alignment.Center) {
+            Icon(
+                painterResource(if (date == null) R.drawable.ic_lock else R.drawable.ic_medal),
+                contentDescription = null,
+                tint = if (date == null) colors.onSurfaceVariant else OnReward,
+                modifier = Modifier.size(36.dp),
             )
         }
+        Text(
+            stringResource(badge.labelRes()),
+            style = MaterialTheme.typography.titleSmall,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            if (date == null) {
+                stringResource(R.string.badge_not_yet)
+            } else {
+                stringResource(R.string.badge_earned_on, formatDate(date))
+            },
+            style = MaterialTheme.typography.bodySmall,
+            textAlign = TextAlign.Center,
+        )
     }
 }

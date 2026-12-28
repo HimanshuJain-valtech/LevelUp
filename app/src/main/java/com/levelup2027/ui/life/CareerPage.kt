@@ -1,8 +1,6 @@
 package com.levelup2027.ui.life
 
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,6 +20,8 @@ import com.levelup2027.ui.ButtonRow
 import com.levelup2027.ui.ChipRow
 import com.levelup2027.ui.DateButton
 import com.levelup2027.ui.DropdownPicker
+import com.levelup2027.ui.GameButton
+import com.levelup2027.ui.GameOutlinedButton
 import com.levelup2027.ui.NumberEntry
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.SwitchRow
@@ -54,10 +54,10 @@ fun CareerPage(state: LifeState, viewModel: LifeViewModel) {
         },
     )
     ButtonRow {
-        Button(onClick = { logging = CareerLog(viewModel.newId(), state.today, 30) }) {
+        GameButton(onClick = { logging = CareerLog(viewModel.newId(), state.today, 30) }) {
             Text(stringResource(R.string.log_time))
         }
-        OutlinedButton(onClick = {
+        GameOutlinedButton(onClick = {
             editing = Project(viewModel.newId(), "", ProjectStage.LEARN, sort = projects.size + 1)
         }) { Text(stringResource(R.string.add_project)) }
     }

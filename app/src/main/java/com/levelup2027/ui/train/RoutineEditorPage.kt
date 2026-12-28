@@ -8,7 +8,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,6 +28,7 @@ import com.levelup2027.domain.Progression
 import com.levelup2027.ui.ChipRow
 import com.levelup2027.ui.ConfirmDialog
 import com.levelup2027.ui.DropdownPicker
+import com.levelup2027.ui.GameButton
 import com.levelup2027.ui.NumberEntry
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.TextEntry
@@ -45,7 +45,7 @@ fun RoutineEditorPage(state: TrainState, viewModel: TrainViewModel, routineId: S
 
     TextEntry(stringResource(R.string.name), name) { name = it }
     TextEntry(stringResource(R.string.note), note) { note = it }
-    OutlinedButton(
+    GameButton(
         enabled = name.isNotBlank() && (name != routine.name || note != routine.note),
         onClick = { viewModel.saveRoutine(routine.copy(name = name.trim(), note = note.trim())) },
     ) { Text(stringResource(R.string.save)) }

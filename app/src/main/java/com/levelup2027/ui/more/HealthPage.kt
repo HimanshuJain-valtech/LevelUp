@@ -1,8 +1,6 @@
 package com.levelup2027.ui.more
 
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,6 +13,8 @@ import com.levelup2027.R
 import com.levelup2027.data.AppContainer
 import com.levelup2027.data.health.SyncResult
 import com.levelup2027.domain.MetricType
+import com.levelup2027.ui.GameButton
+import com.levelup2027.ui.GameOutlinedButton
 import com.levelup2027.ui.MetricSection
 import com.levelup2027.ui.formatDate
 import java.time.Instant
@@ -42,10 +42,10 @@ fun HealthPage(container: AppContainer, state: MoreState) {
             Text(stringResource(R.string.health_unavailable))
         } else {
             Text(stringResource(R.string.health_permissions, current.granted, current.wanted))
-            Button(onClick = { request.launch(viewModel.permissions) }) {
+            GameButton(onClick = { request.launch(viewModel.permissions) }) {
                 Text(stringResource(R.string.health_allow))
             }
-            OutlinedButton(onClick = viewModel::sync, enabled = current.granted > 0) {
+            GameOutlinedButton(onClick = viewModel::sync, enabled = current.granted > 0) {
                 Text(stringResource(R.string.sync_now))
             }
         }

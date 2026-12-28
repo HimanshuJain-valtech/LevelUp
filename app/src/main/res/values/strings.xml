@@ -49,11 +49,8 @@
     <string name="late_title">Plan for a later morning?</string>
     <string name="late_message">Home about %1$s, asleep about %2$s, wake %3$s. Apply this to tomorrow?</string>
     <string name="level_description">Level %1$d, %2$d of %3$d XP to the next level</string>
-    <string name="level_short">Lv %1$d</string>
     <string name="day_xp">%1$d of %2$d XP for the day</string>
-    <string name="level_progress">%1$d of %2$d XP to the next level</string>
     <string name="week_progress">%1$d of %2$d good days this week</string>
-    <string name="streak_weeks">Streak: %1$d weeks. Free passes left this month: %2$d</string>
     <string name="week_won">This week is already a win. Enjoy it.</string>
     <string name="week_open">Every small day counts. Keep it gentle.</string>
     <string name="backup_due">No backup for a while. You can save one in More, Backup.</string>
@@ -62,9 +59,6 @@
     <string name="level_normal">Normal</string>
     <string name="level_bonus">Bonus</string>
     <string name="level_rest">Rest</string>
-    <string name="min_line">Min: %1$s</string>
-    <string name="normal_line">Normal: %1$s</string>
-    <string name="bonus_line">Bonus: %1$s</string>
     <string name="sleep">Sleep</string>
     <string name="bedtime">Bedtime</string>
     <string name="wake_time">Wake</string>
@@ -530,4 +524,34 @@
     <string name="fact_chores">Chores ticked: %1$d</string>
     <string name="pause_habit_title">Too much right now? Pause a habit.</string>
     <string name="pause_named">Pause %1$s</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme_system">Follow phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="quests_today">Today\'s quests, %1$d of %2$d</string>
+    <string name="quests_day">Quests, %1$d of %2$d</string>
+    <string name="xp_to_level">%1$d XP to level %2$d</string>
+    <string name="passes_left">Free passes left this month: %1$d</string>
+    <string name="tile_tap">Tap for +%1$d XP</string>
+    <string name="tile_done">Done, +%1$d XP</string>
+    <string name="tile_done_level">Done, +%1$d XP (%2$s)</string>
+    <string name="tile_sleep">Tap to log sleep</string>
+    <string name="tile_options">Options for %1$s</string>
+    <string name="xp_pop">+%1$d XP</string>
+    <string name="level_choice">%1$s, +%2$d XP</string>
+    <string name="logged">Logged</string>
+    <string name="rest_description">Resting counts today.</string>
+    <string name="roadmap_now">This month</string>
+    <string name="celebrate_title">Nice one!</string>
+    <string name="celebrate_level">You reached level %1$d.</string>
+    <string name="celebrate_badge">New badge: %1$s</string>
+    <string name="celebrate_day">All of today\'s quests are done.</string>
+    <string name="celebrate_close">Lovely</string>
+    <plurals name="streak_weeks">
+        <item quantity="one">Streak: %1$d week</item>
+        <item quantity="other">Streak: %1$d weeks</item>
+    </plurals>
 </resources>

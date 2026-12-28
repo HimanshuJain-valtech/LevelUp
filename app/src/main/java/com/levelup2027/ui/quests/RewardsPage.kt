@@ -1,8 +1,6 @@
 package com.levelup2027.ui.quests
 
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,9 +17,11 @@ import com.levelup2027.domain.Period
 import com.levelup2027.domain.RewardRule
 import com.levelup2027.ui.ButtonRow
 import com.levelup2027.ui.ChipRow
+import com.levelup2027.ui.GameButton
 import com.levelup2027.ui.NumberEntry
 import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.TextEntry
+import com.levelup2027.ui.XpBar
 import com.levelup2027.ui.formatDate
 import com.levelup2027.ui.life.EditDialog
 import com.levelup2027.ui.life.LifeState
@@ -52,7 +52,7 @@ fun RewardsPage(state: LifeState, viewModel: LifeViewModel) {
         Text(stringResource(R.string.budget_line, spent, budget))
         if (spent > budget) Text(stringResource(R.string.budget_over))
     }
-    OutlinedButton(onClick = {
+    GameButton(onClick = {
         editing = Reward(viewModel.newId(), "", RewardRule.MANUAL, 0, sort = rewards.size)
     }) { Text(stringResource(R.string.add_reward)) }
     if (rewards.isEmpty()) Text(stringResource(R.string.nothing_yet))
@@ -80,6 +80,14 @@ fun RewardsPage(state: LifeState, viewModel: LifeViewModel) {
                     else -> stringResource(R.string.locked)
                 },
             )
+            if (claimed == null && !unlocked && reward.threshold > 0) {
+                val now = if (reward.rule == RewardRule.LEVEL) level else streak
+                XpBar(
+                    now.toFloat() / reward.threshold,
+                    stringResource(R.string.challenge_progress, now, reward.threshold),
+                )
+                Text(stringResource(R.string.challenge_progress, now, reward.threshold))
+            }
             if (claimed == null && unlocked && budget != null && cost != null && spent + cost > budget) {
                 Text(stringResource(R.string.claim_over_budget))
             }
@@ -89,7 +97,7 @@ fun RewardsPage(state: LifeState, viewModel: LifeViewModel) {
                         Text(stringResource(R.string.unclaim))
                     }
                 } else if (unlocked) {
-                    Button(onClick = {
+                    GameButton(onClick = {
                         viewModel.planEdit { it.saveReward(reward.copy(claimedOn = state.today)) }
                     }) { Text(stringResource(R.string.claim)) }
                 }

@@ -34,6 +34,7 @@ Personal Android app (Kotlin, Compose, Material 3). One `app` module, package `c
 - A new plan table must be added to `PlanData`, `PlanTables`, the DAO, `BackupCodec` keys and `BackupChecks`; a log table also to `BackupData` and `BackupManager`.
 - `BackupChecks` must accept everything the app can write; UI inputs clamp to those ranges.
 - Room is at version 3: any schema change needs a version bump and a migration, never a destructive fallback. 1 -> 3 is an `AutoMigration` (built from `1.json`); 2 -> 3 is `MIGRATION_2_3` by hand, as no `2.json` was committed.
+- Progress "Synced activity" (`ui/progress/SyncedActivity*`, `domain/ActivityStats`, rows in `ui/ActivityRows.kt`) reads Health Connect live for the period.
 - Plan ticks (`BlockTick`, rules in `domain/BlockProgress`) give no XP. Steps and the Activity card workout list are read live, never stored.
 - API keys exist only in `KeyVault`: never in settings, state, logs, backups or exception text. SDK exceptions become `CoachError` inside the provider file.
 - Lint ignores for library jars go in `app/lint.xml`, scoped to the jar.

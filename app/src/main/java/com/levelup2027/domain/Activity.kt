@@ -20,6 +20,15 @@ data class Workout(
 
 data class DayActivity(val steps: Long?, val workouts: List<Workout>)
 
+/** Several days read for display. Days without data are absent from the maps, not zero. */
+data class RangeActivity(
+    val steps: Map<Long, Long> = emptyMap(),
+    val distanceM: Map<Long, Int> = emptyMap(),
+    val workouts: List<Workout> = emptyList(),
+)
+
+const val STRAVA_PACKAGE = "com.strava"
+
 /** What to list for a day: synced workouts, then stored runs that none of them stands for. */
 data class DayMovement(val workouts: List<Workout>, val runs: List<RunLog>) {
     val runDistanceM: Int

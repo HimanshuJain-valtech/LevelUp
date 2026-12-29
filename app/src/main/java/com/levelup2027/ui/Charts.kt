@@ -26,10 +26,22 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.levelup2027.R
+import com.levelup2027.domain.Bucket
+import com.levelup2027.domain.Period
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import kotlin.math.roundToLong
 
 /** One value per x label; null means there is no data there. */
 data class ChartSeries(val label: String, val values: List<Double?>, val color: Color)
+
+/** Weekday names for the days of a week, else the first day of each bucket. */
+@Composable
+fun bucketLabels(period: Period, buckets: List<Bucket>): List<String> {
+    val locale = LocalLocale.current.platformLocale
+    val format = DateTimeFormatter.ofPattern(if (period == Period.WEEK) "EEE" else "d MMM", locale)
+    return buckets.map { LocalDate.ofEpochDay(it.from).format(format) }
+}
 
 /** Bars side by side per label, or on top of each other when [stacked]. They start at zero. */
 @Composable

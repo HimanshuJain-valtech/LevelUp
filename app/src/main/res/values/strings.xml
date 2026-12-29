@@ -252,7 +252,7 @@
     <string name="quiet_note">Inside quiet hours (22:30 to 06:30): arrives at 06:30.</string>
     <string name="reminder_generic">You have a reminder</string>
     <string name="health_connect">Health Connect</string>
-    <string name="health_rationale">Level Up 2027 can read your runs, workouts, distance, steps, sleep and weight from Health Connect to fill in your logs and show your day. It never writes there. Imported runs, sleep and weight stay on this phone and in the backup files you save yourself. Steps and the workout list are only shown, not stored.</string>
+    <string name="health_rationale">Level Up 2027 can read your runs, workouts, distance, steps, sleep and weight from Health Connect to fill in your logs and show your day and progress. It never writes there. Imported runs, sleep and weight stay on this phone and in the backup files you save yourself. Steps, distance and the workout list are shown on Today and Progress, not stored.</string>
     <string name="health_unavailable">Health Connect is not available on this phone. You can enter everything by hand.</string>
     <string name="health_permissions">Allowed: %1$d of %2$d data types</string>
     <string name="health_allow">Allow access</string>
@@ -580,4 +580,29 @@
     <string name="strava_note">Strava says it sends GPS-based activities, so others may not appear. Menu names can differ by version.</string>
     <string name="open_health_connect">Open Health Connect settings</string>
     <string name="open_health_connect_failed">Could not open it. Look for Health Connect in your phone settings.</string>
+    <string name="synced_title">Synced activity</string>
+    <string name="synced_never">Not synced yet</string>
+    <plurals name="synced_strava">
+        <item quantity="one">%1$d workout from Strava</item>
+        <item quantity="other">%1$d workouts from Strava</item>
+    </plurals>
+    <string name="synced_steps">Steps</string>
+    <string name="synced_distance">Distance</string>
+    <string name="synced_workouts">Workouts</string>
+    <string name="synced_active">Active time</string>
+    <string name="synced_reading">…</string>
+    <string name="synced_daily_average">avg %1$s a day</string>
+    <string name="synced_all_movement">All movement, walking included</string>
+    <string name="synced_night_average">Average a night</string>
+    <string name="synced_latest">Latest</string>
+    <string name="synced_entries">Entries</string>
+    <string name="synced_steps_line">%1$s steps</string>
+    <string name="hours_minutes">%1$d h %2$d min</string>
+    <string name="activity_allow_distance">Allow distance</string>
+    <string name="synced_steps_blocked">Allow access to steps in Health Connect to see them here.</string>
+    <string name="synced_distance_blocked">Allow access to distance in Health Connect to see it here.</string>
+    <string name="chart_weight_average">Average weight</string>
+    <string name="unit_steps">steps</string>
+    <string name="unit_workouts">workouts</string>
+    <string name="unit_minutes">minutes</string>
 </resources>

@@ -2,6 +2,7 @@ package com.levelup2027.data.health
 
 import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.aggregate.AggregateMetric
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
@@ -9,6 +10,7 @@ import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
@@ -16,10 +18,12 @@ import com.levelup2027.domain.DayActivity
 import com.levelup2027.domain.ImportedRun
 import com.levelup2027.domain.ImportedSleep
 import com.levelup2027.domain.ImportedWeight
+import com.levelup2027.domain.RangeActivity
 import com.levelup2027.domain.Workout
 import com.levelup2027.domain.WorkoutType
 import java.time.Instant
 import java.time.LocalDate
+import java.time.Period
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
@@ -36,6 +40,7 @@ data class HealthData(
 class HealthConnectReader(private val context: Context) {
     val stepsPermission: String = HealthPermission.getReadPermission(StepsRecord::class)
     val workoutPermission: String = HealthPermission.getReadPermission(ExerciseSessionRecord::class)
+    val distancePermission: String = HealthPermission.getReadPermission(DistanceRecord::class)
 
     val permissions: Set<String> = setOf(
         stepsPermission,
@@ -133,36 +138,85 @@ class HealthConnectReader(private val context: Context) {
             null
         }
 
-        val distanceAllowed = HealthPermission.getReadPermission(DistanceRecord::class) in granted
+        val distanceAllowed = distancePermission in granted
         val workouts = if (workoutPermission in granted) {
-            readAll(client, ExerciseSessionRecord::class, range).map { session ->
-                val distance = if (distanceAllowed) {
-                    client.aggregate(
-                        AggregateRequest(
-                            metrics = setOf(DistanceRecord.DISTANCE_TOTAL),
-                            timeRangeFilter = TimeRangeFilter.between(session.startTime, session.endTime),
-                            dataOriginFilter = setOf(session.metadata.dataOrigin),
-                        ),
-                    )[DistanceRecord.DISTANCE_TOTAL]
-                } else {
-                    null
-                }
-                Workout(
-                    externalId = session.metadata.id,
-                    type = workoutType(session.exerciseType),
-                    title = session.title?.takeIf { it.isNotBlank() },
-                    startMs = session.startTime.toEpochMilli(),
-                    endMs = session.endTime.toEpochMilli(),
-                    durationSec = (session.endTime.epochSecond - session.startTime.epochSecond)
-                        .coerceIn(0L, 172_800L).toInt(),
-                    distanceM = distance?.inMeters?.roundToInt()?.takeIf { it > 0 },
-                    source = session.metadata.dataOrigin.packageName,
-                )
-            }
+            readAll(client, ExerciseSessionRecord::class, range).map { workout(client, it, distanceAllowed) }
         } else {
             emptyList()
         }
         return DayActivity(steps, workouts)
+    }
+
+    /** Whole local days, [from] to [to] inclusive, never past today. For display only. */
+    suspend fun readRange(from: Long, to: Long, granted: Set<String>): RangeActivity {
+        val zone = ZoneId.systemDefault()
+        val last = minOf(to, LocalDate.now(zone).toEpochDay())
+        if (from > last) return RangeActivity()
+        val client = client()
+        val first = LocalDate.ofEpochDay(from)
+        val after = LocalDate.ofEpochDay(last + 1)
+
+        val metrics = buildSet<AggregateMetric<*>> {
+            if (stepsPermission in granted) add(StepsRecord.COUNT_TOTAL)
+            if (distancePermission in granted) add(DistanceRecord.DISTANCE_TOTAL)
+        }
+        val steps = mutableMapOf<Long, Long>()
+        val distances = mutableMapOf<Long, Int>()
+        if (metrics.isNotEmpty()) {
+            // Grouping by calendar period needs local date-times, not instants.
+            client.aggregateGroupByPeriod(
+                AggregateGroupByPeriodRequest(
+                    metrics = metrics,
+                    timeRangeFilter = TimeRangeFilter.between(first.atStartOfDay(), after.atStartOfDay()),
+                    timeRangeSlicer = Period.ofDays(1),
+                ),
+            ).forEach { group ->
+                val date = group.startTime.toLocalDate().toEpochDay()
+                group.result[StepsRecord.COUNT_TOTAL]?.let { steps[date] = it }
+                group.result[DistanceRecord.DISTANCE_TOTAL]?.let { distances[date] = it.inMeters.roundToInt() }
+            }
+        }
+
+        val distanceAllowed = distancePermission in granted
+        val workouts = if (workoutPermission in granted) {
+            val range = TimeRangeFilter.between(
+                first.atStartOfDay(zone).toInstant(),
+                after.atStartOfDay(zone).toInstant(),
+            )
+            readAll(client, ExerciseSessionRecord::class, range).map { workout(client, it, distanceAllowed) }
+        } else {
+            emptyList()
+        }
+        return RangeActivity(steps, distances, workouts)
+    }
+
+    private suspend fun workout(
+        client: HealthConnectClient,
+        session: ExerciseSessionRecord,
+        distanceAllowed: Boolean,
+    ): Workout {
+        val distance = if (distanceAllowed) {
+            client.aggregate(
+                AggregateRequest(
+                    metrics = setOf(DistanceRecord.DISTANCE_TOTAL),
+                    timeRangeFilter = TimeRangeFilter.between(session.startTime, session.endTime),
+                    dataOriginFilter = setOf(session.metadata.dataOrigin),
+                ),
+            )[DistanceRecord.DISTANCE_TOTAL]
+        } else {
+            null
+        }
+        return Workout(
+            externalId = session.metadata.id,
+            type = workoutType(session.exerciseType),
+            title = session.title?.takeIf { it.isNotBlank() },
+            startMs = session.startTime.toEpochMilli(),
+            endMs = session.endTime.toEpochMilli(),
+            durationSec = (session.endTime.epochSecond - session.startTime.epochSecond)
+                .coerceIn(0L, 172_800L).toInt(),
+            distanceM = distance?.inMeters?.roundToInt()?.takeIf { it > 0 },
+            source = session.metadata.dataOrigin.packageName,
+        )
     }
 
     private fun workoutType(exerciseType: Int): WorkoutType = when (exerciseType) {

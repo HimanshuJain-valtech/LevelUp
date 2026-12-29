@@ -5,6 +5,7 @@ import com.levelup2027.data.LevelUpDatabase
 import com.levelup2027.data.LogRepository
 import com.levelup2027.data.SettingsStore
 import com.levelup2027.domain.HealthMerge
+import com.levelup2027.domain.ImportWindow
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
@@ -26,7 +27,7 @@ sealed interface SyncResult {
     data object Failed : SyncResult
 }
 
-/** Imports the last two weeks while the app is open. There is no background reading. */
+/** Imports recent weeks ([ImportWindow]) while the app is open. There is no background reading. */
 class HealthImporter(
     val reader: HealthConnectReader,
     private val db: LevelUpDatabase,
@@ -61,8 +62,9 @@ class HealthImporter(
         val granted = reader.granted().intersect(reader.permissions)
         if (granted.isEmpty()) return SyncResult.NoPermission
         val now = Instant.now()
-        val data = reader.read(now.minus(Duration.ofDays(DAYS)), now, granted)
         val current = settings.current()
+        val days = ImportWindow.days(current.lastHealthSyncAt, now.toEpochMilli())
+        val data = reader.read(now.minus(Duration.ofDays(days)), now, granted)
 
         val result = db.withTransaction {
             val train = db.trainDao()
@@ -90,9 +92,5 @@ class HealthImporter(
         }
         settings.update { it.copy(lastHealthSyncAt = System.currentTimeMillis()) }
         return result
-    }
-
-    private companion object {
-        const val DAYS = 14L
     }
 }

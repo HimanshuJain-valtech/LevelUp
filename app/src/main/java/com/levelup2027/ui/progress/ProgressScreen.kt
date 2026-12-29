@@ -40,6 +40,7 @@ import com.levelup2027.ui.MetricSection
 import com.levelup2027.ui.PageTitle
 import com.levelup2027.ui.ScreenColumn
 import com.levelup2027.ui.SectionCard
+import com.levelup2027.ui.bucketLabels
 import com.levelup2027.ui.life.LifeState
 import com.levelup2027.ui.life.LifeViewModel
 import java.time.LocalDate
@@ -83,6 +84,7 @@ fun ProgressScreen(container: AppContainer, snackbar: SnackbarHostState) {
             back = 0
         }
         PeriodHeader(period, start, canGoForward = back > 0, onBack = { back++ }, onForward = { back-- })
+        SyncedActivity(container, state, period, start)
         Summary(state, period, start)
         PeriodCharts(state, period, start)
         Trends(state, period, start)
@@ -158,13 +160,6 @@ private fun Summary(state: LifeState, period: Period, start: Long) {
 }
 
 @Composable
-private fun bucketLabels(period: Period, buckets: List<Bucket>): List<String> {
-    val locale = LocalLocale.current.platformLocale
-    val format = DateTimeFormatter.ofPattern(if (period == Period.WEEK) "EEE" else "d MMM", locale)
-    return buckets.map { LocalDate.ofEpochDay(it.from).format(format) }
-}
-
-@Composable
 private fun PeriodCharts(state: LifeState, period: Period, start: Long) {
     val data = state.data
     val buckets = ConsistencyStats.buckets(period, start)
@@ -222,18 +217,6 @@ private fun PeriodCharts(state: LifeState, period: Period, start: Long) {
                 buckets.map { bucket -> ConsistencyStats.careerMin(data, bucket)?.let { it / 60.0 } },
                 colors.tertiary,
             ),
-        ),
-    )
-
-    val sleep = stringResource(R.string.chart_sleep)
-    LineChart(
-        sleep,
-        stringResource(R.string.unit_hours),
-        labels,
-        ChartSeries(
-            sleep,
-            buckets.map { bucket -> ConsistencyStats.sleepAvgMin(data, bucket)?.let { it / 60.0 } },
-            colors.primary,
         ),
     )
 }

@@ -111,6 +111,16 @@ data class DayRecord(
     val sleepExternalId: String? = null,
 )
 
+/** A plan block ticked off on one day. [blockKey] is the lineage id, or the id of a one-day block. */
+@Serializable
+@Entity(tableName = "block_tick", primaryKeys = ["date", "blockKey"])
+data class BlockTick(
+    val date: Long,
+    val blockKey: String,
+    val title: String,
+    val doneAt: Long,
+)
+
 @Serializable
 @Entity(tableName = "streak_policy")
 data class StreakPolicy(

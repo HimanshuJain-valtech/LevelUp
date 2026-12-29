@@ -39,6 +39,7 @@ class BackupManager(
                 careerLogs = db.lifeDao().allCareerLogs(),
                 reviews = db.lifeDao().allReviews(),
                 badges = db.lifeDao().allBadges(),
+                blockTicks = db.logDao().allTicks(),
             )
         }
     }
@@ -124,6 +125,8 @@ class BackupManager(
             db.logDao().clearDays()
             db.logDao().putLogs(data.logs)
             db.logDao().putDays(data.days)
+            db.logDao().clearTicks()
+            db.logDao().putTicks(data.blockTicks)
             with(db.trainDao()) {
                 clearRunLogs()
                 clearStrengthSets()

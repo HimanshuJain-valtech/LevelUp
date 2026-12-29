@@ -11,8 +11,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,8 +26,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.levelup2027.R
 import com.levelup2027.data.AppContainer
+import com.levelup2027.domain.BlockTap
 import com.levelup2027.domain.LateNightAdvisor
 import com.levelup2027.domain.PlannedBlock
+import com.levelup2027.domain.XpEngine
 import com.levelup2027.ui.BlockEditorSheet
 import com.levelup2027.ui.ButtonRow
 import com.levelup2027.ui.DropdownPicker
@@ -50,6 +54,7 @@ fun TodayScreen(container: AppContainer, snackbar: SnackbarHostState) {
     var adding by remember { mutableStateOf(false) }
     var pickingFinish by remember { mutableStateOf(false) }
     var finish by remember { mutableStateOf<Int?>(null) }
+    var sheetHabit by rememberSaveable { mutableStateOf<String?>(null) }
 
     LifecycleResumeEffect(Unit) {
         viewModel.onResume()
@@ -83,7 +88,7 @@ fun TodayScreen(container: AppContainer, snackbar: SnackbarHostState) {
             style = MaterialTheme.typography.titleLarge,
         )
         if (state.isFuture) Text(stringResource(R.string.future_no_log))
-        HabitGrid(state, viewModel::tapLevel, viewModel::setSleep)
+        HabitGrid(state, viewModel::tapLevel, viewModel::setSleep, sheetHabit) { sheetHabit = it }
 
         state.suggestion?.let { suggestion ->
             SuggestionCard(
@@ -98,12 +103,35 @@ fun TodayScreen(container: AppContainer, snackbar: SnackbarHostState) {
             ChoresCard(it, lifeViewModel)
         }
 
-        Text(stringResource(R.string.plan), style = MaterialTheme.typography.titleLarge)
+        if (!state.isFuture) {
+            ActivityCard(container, state) { row -> viewModel.tapLevel(row, XpEngine.defaultLevel(row.levels)) }
+        }
+
+        val planned = state.blockStates.size
+        Text(
+            if (planned == 0) {
+                stringResource(R.string.plan)
+            } else {
+                stringResource(R.string.plan_progress, state.blockStates.count { it.done }, planned)
+            },
+            style = MaterialTheme.typography.titleLarge,
+        )
         if (state.isPast) Text(stringResource(R.string.past_read_only))
         state.warnings.forEach { WarningText(it) }
         TrainingCard(state)
-        state.blocks.forEach { block ->
-            BlockRow(block, editable = !state.isPast) { editing = block }
+        state.blockStates.forEach { item ->
+            key(item.key) {
+                val tick = TickControl(state.date, item.done, enabled = !state.isFuture) {
+                    when (val tap = item.tap) {
+                        is BlockTap.OpenHabit -> sheetHabit = tap.habitId
+                        is BlockTap.LogHabit -> state.rows.firstOrNull { it.habit.id == tap.habitId }
+                            ?.let { viewModel.tapLevel(it, XpEngine.defaultLevel(it.levels)) }
+                        is BlockTap.Tick, BlockTap.Untick -> viewModel.tickBlock(item)
+                    }
+                    Unit
+                }
+                BlockRow(item.block, editable = !state.isPast, tick = tick) { editing = item.block }
+            }
         }
         if (!state.isPast) {
             GameOutlinedButton(onClick = { adding = true }) { Text(stringResource(R.string.add_block)) }

@@ -14,6 +14,21 @@ class LogRepository(private val db: LevelUpDatabase, private val settings: Setti
 
     val logs: Flow<List<HabitLog>> = dao.logs()
     val days: Flow<List<DayRecord>> = dao.days()
+    val ticks: Flow<List<BlockTick>> = dao.ticks()
+
+    /** Ticks a plan block. [habit], if given and not logged yet that day, is logged at [level]. */
+    suspend fun tick(date: Long, blockKey: String, title: String, habit: Habit?, level: Level?) {
+        val cap = settings.current().dailyCap
+        db.withTransaction {
+            dao.putTicks(listOf(BlockTick(date, blockKey, title, System.currentTimeMillis())))
+            if (habit != null && level != null && dao.log(date, habit.id) == null) write(date, habit, level, cap)
+        }
+    }
+
+    /** Removes only the tick; any habit log stays. */
+    suspend fun untick(date: Long, blockKey: String) {
+        dao.deleteTick(date, blockKey)
+    }
 
     /** A null [level] clears the log. */
     suspend fun setLevel(date: Long, habit: Habit, level: Level?) {

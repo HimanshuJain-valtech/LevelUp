@@ -68,6 +68,24 @@ class BackupV2Test {
     }
 
     @Test
+    fun versionThreeKeepsBlockTicks() {
+        val data = good.copy(schemaVersion = 3, blockTicks = listOf(BlockTick(100, "l", "Run", 5)))
+        assertEquals(BackupResult.Ok(data), BackupCodec.decode(BackupCodec.encode(data)))
+        assertEquals(BackupProblem.DUPLICATE, problem(data.copy(blockTicks = data.blockTicks + data.blockTicks)))
+        assertEquals(
+            BackupProblem.OUT_OF_RANGE,
+            problem(data.copy(blockTicks = listOf(BlockTick(-1, "l", "Run", 5)))),
+        )
+    }
+
+    @Test
+    fun versionTwoFileWithoutTicksStillRestores() {
+        val text = BackupCodec.encode(good).replace(",\"blockTicks\":[]", "")
+        assertTrue("blockTicks" !in text)
+        assertEquals(BackupResult.Ok(good), BackupCodec.decode(text))
+    }
+
+    @Test
     fun newRejections() {
         assertEquals(BackupProblem.DUPLICATE, problem(good.copy(runLogs = good.runLogs + good.runLogs[0].copy(id = "b"))))
         assertEquals(

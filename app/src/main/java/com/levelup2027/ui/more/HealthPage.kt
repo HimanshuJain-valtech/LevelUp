@@ -1,10 +1,17 @@
 package com.levelup2027.ui.more
 
+import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -16,6 +23,7 @@ import com.levelup2027.domain.MetricType
 import com.levelup2027.ui.GameButton
 import com.levelup2027.ui.GameOutlinedButton
 import com.levelup2027.ui.MetricSection
+import com.levelup2027.ui.SectionCard
 import com.levelup2027.ui.formatDate
 import java.time.Instant
 import java.time.ZoneId
@@ -62,5 +70,30 @@ fun HealthPage(container: AppContainer, state: MoreState) {
         SyncResult.Failed -> Text(stringResource(R.string.sync_failed))
     }
 
+    StravaSection(available = current?.available == true)
+
     MetricSection(MetricType.WEIGHT_KG, weights, state.today, viewModel::addWeight, viewModel::delete)
+}
+
+/** Strava is linked through Health Connect; the app never talks to Strava itself. */
+@Composable
+private fun StravaSection(available: Boolean) {
+    val context = LocalContext.current
+    var failed by remember { mutableStateOf(false) }
+    SectionCard {
+        Text(stringResource(R.string.strava), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.strava_intro))
+        Text(stringResource(R.string.strava_steps))
+        Text(stringResource(R.string.strava_note), style = MaterialTheme.typography.bodySmall)
+        if (available) {
+            GameOutlinedButton(onClick = {
+                try {
+                    context.startActivity(HealthConnectClient.getHealthConnectManageDataIntent(context))
+                } catch (e: ActivityNotFoundException) {
+                    failed = true
+                }
+            }) { Text(stringResource(R.string.open_health_connect)) }
+        }
+        if (failed) Text(stringResource(R.string.open_health_connect_failed))
+    }
 }

@@ -8,6 +8,8 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.Upsert
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -137,6 +139,21 @@ interface LogDao {
 
     @Query("DELETE FROM day_record")
     suspend fun clearDays()
+
+    @Query("SELECT * FROM block_tick")
+    fun ticks(): Flow<List<BlockTick>>
+
+    @Query("SELECT * FROM block_tick ORDER BY date, blockKey")
+    suspend fun allTicks(): List<BlockTick>
+
+    @Upsert
+    suspend fun putTicks(items: List<BlockTick>)
+
+    @Query("DELETE FROM block_tick WHERE date = :date AND blockKey = :blockKey")
+    suspend fun deleteTick(date: Long, blockKey: String)
+
+    @Query("DELETE FROM block_tick")
+    suspend fun clearTicks()
 }
 
 @Dao
@@ -155,6 +172,18 @@ interface UndoDao {
 
     @Query("DELETE FROM undo_snapshot")
     suspend fun clear()
+}
+
+/** Exactly what Room generates for the block_tick table; a unit test compares it with 3.json. */
+internal const val CREATE_BLOCK_TICK =
+    "CREATE TABLE IF NOT EXISTS `block_tick` (`date` INTEGER NOT NULL, `blockKey` TEXT NOT NULL, " +
+        "`title` TEXT NOT NULL, `doneAt` INTEGER NOT NULL, PRIMARY KEY(`date`, `blockKey`))"
+
+/** By hand, because there is no exported version 2 schema for Room to build it from. */
+internal val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(CREATE_BLOCK_TICK)
+    }
 }
 
 // No destructive migration fallback, ever: a missing migration must fail loudly.
@@ -195,9 +224,10 @@ interface UndoDao {
         CareerLog::class,
         Review::class,
         BadgeEarned::class,
+        BlockTick::class,
     ],
-    version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    version = 3,
+    autoMigrations = [AutoMigration(from = 1, to = 3)],
     exportSchema = true,
 )
 abstract class LevelUpDatabase : RoomDatabase() {

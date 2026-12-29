@@ -3,6 +3,7 @@ package com.levelup2027.ui.today
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.levelup2027.data.AppContainer
+import com.levelup2027.data.BlockTick
 import com.levelup2027.data.DayRecord
 import com.levelup2027.data.DayTemplate
 import com.levelup2027.data.Habit
@@ -13,6 +14,9 @@ import com.levelup2027.domain.AppDay
 import com.levelup2027.domain.AppSettings
 import com.levelup2027.domain.BackupReminder
 import com.levelup2027.domain.BlockFields
+import com.levelup2027.domain.BlockProgress
+import com.levelup2027.domain.BlockState
+import com.levelup2027.domain.BlockTap
 import com.levelup2027.domain.DayPlanner
 import com.levelup2027.domain.HabitIds
 import com.levelup2027.domain.HabitStatus
@@ -52,7 +56,7 @@ data class TodayState(
     val today: Long,
     val templates: List<DayTemplate>,
     val template: DayTemplate?,
-    val blocks: List<PlannedBlock>,
+    val blockStates: List<BlockState>,
     val warnings: List<PlanWarning>,
     val habits: List<Habit>,
     val rows: List<HabitRow>,
@@ -83,17 +87,18 @@ class TodayViewModel(private val container: AppContainer) : ViewModel() {
 
     val state: StateFlow<TodayState?> = combine(
         container.plans.plan,
-        container.logs.logs,
+        combine(container.logs.logs, container.logs.ticks) { l, t -> l to t },
         container.logs.days,
         container.settings.flow,
         combine(now, selected) { n, s -> n to s },
-    ) { plan, logs, days, settings, (time, picked) ->
-        build(plan, logs, days, settings, time, picked)
+    ) { plan, (logs, ticks), days, settings, (time, picked) ->
+        build(plan, logs, ticks, days, settings, time, picked)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private fun build(
         plan: PlanData,
         logs: List<HabitLog>,
+        ticks: List<BlockTick>,
         days: List<DayRecord>,
         settings: AppSettings,
         time: LocalDateTime,
@@ -122,12 +127,22 @@ class TodayViewModel(private val container: AppContainer) : ViewModel() {
 
         val sleep = plan.habits.firstOrNull { it.id == HabitIds.SLEEP && it.status == HabitStatus.ACTIVE }
 
+        val sleepLog = dayLogs.firstOrNull { it.habitId == HabitIds.SLEEP }
+        val shownHabits = rows.map { it.habit.id }.toSet() +
+            listOfNotNull(HabitIds.SLEEP.takeIf { sleep != null || sleepLog != null })
+        val blockStates = BlockProgress.resolve(
+            blocks = resolved.blocks,
+            shownHabits = shownHabits,
+            loggedHabits = dayLogs.map { it.habitId }.toSet(),
+            ticked = ticks.filter { it.date == date }.map { it.blockKey }.toSet(),
+        )
+
         return TodayState(
             date = date,
             today = today,
             templates = plan.templates.filter { !it.archived },
             template = resolved.template,
-            blocks = resolved.blocks,
+            blockStates = blockStates,
             warnings = DayPlanner.validate(resolved.blocks, next.blocks, settings.sleepTargetMin),
             habits = plan.habits.filter { it.status != HabitStatus.ARCHIVED },
             rows = rows,
@@ -137,7 +152,7 @@ class TodayViewModel(private val container: AppContainer) : ViewModel() {
             streak = StreakEngine.evaluate(logs, plan.policies, LocalDate.ofEpochDay(today)),
             record = record,
             sleepHabit = sleep,
-            sleepLog = dayLogs.firstOrNull { it.habitId == HabitIds.SLEEP },
+            sleepLog = sleepLog,
             suggestion = if (date == today) suggestion(plan, logs, settings, today) else null,
             settings = settings,
             runs = plan.sessions.filter { it.date == date },
@@ -185,6 +200,27 @@ class TodayViewModel(private val container: AppContainer) : ViewModel() {
         if (current.isFuture) return
         val next = if (row.log?.level == level) null else level
         viewModelScope.launch { container.logs.setLevel(current.date, row.habit, next) }
+    }
+
+    /** Ticks or unticks a plan block. Habit taps and sheets are handled by the screen. */
+    fun tickBlock(item: BlockState) {
+        val current = state.value ?: return
+        if (current.isFuture) return
+        val tap = item.tap
+        viewModelScope.launch {
+            if (tap is BlockTap.Tick) {
+                val row = current.rows.firstOrNull { it.habit.id == tap.alsoLog }
+                container.logs.tick(
+                    current.date,
+                    item.key,
+                    item.block.fields.title,
+                    row?.habit,
+                    row?.let { XpEngine.defaultLevel(it.levels) },
+                )
+            } else if (tap == BlockTap.Untick) {
+                container.logs.untick(current.date, item.key)
+            }
+        }
     }
 
     fun setSleep(bedMin: Int?, wakeMin: Int?) {

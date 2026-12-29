@@ -33,7 +33,8 @@ Personal Android app (Kotlin, Compose, Material 3). One `app` module, package `c
 - Every plan edit goes through `PlanRepository.edit` (transaction + undo snapshot). Template edits are versioned (`VersionedEdit`); logs keep XP and cap snapshots.
 - A new plan table must be added to `PlanData`, `PlanTables`, the DAO, `BackupCodec` keys and `BackupChecks`; a log table also to `BackupData` and `BackupManager`.
 - `BackupChecks` must accept everything the app can write; UI inputs clamp to those ranges.
-- Room is at version 2: any schema change needs a version bump and a migration, never a destructive fallback.
+- Room is at version 3: any schema change needs a version bump and a migration, never a destructive fallback. 1 -> 3 is an `AutoMigration` (built from `1.json`); 2 -> 3 is `MIGRATION_2_3` by hand, as no `2.json` was committed.
+- Plan ticks (`BlockTick`, rules in `domain/BlockProgress`) give no XP. Steps and the Activity card workout list are read live, never stored.
 - API keys exist only in `KeyVault`: never in settings, state, logs, backups or exception text. SDK exceptions become `CoachError` inside the provider file.
 - Lint ignores for library jars go in `app/lint.xml`, scoped to the jar.
 - Look: "Bright adventure". Use `GameButton`/`GameOutlinedButton`, `SectionCard`, `ChunkyCard`, `MenuTile`, `PageTitle`, `XpBar`; category colours only via `CategoryColors` (no coloured text on cards).

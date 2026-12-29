@@ -9,7 +9,9 @@ import com.levelup2027.data.health.HealthImporter
 import com.levelup2027.reminders.ReminderScheduler
 
 class AppContainer(context: Context) {
-    val db = Room.databaseBuilder(context, LevelUpDatabase::class.java, "levelup.db").build()
+    val db = Room.databaseBuilder(context, LevelUpDatabase::class.java, "levelup.db")
+        .addMigrations(MIGRATION_2_3)
+        .build()
 
     val settings = SettingsStore(context)
     val seed = SeedLoader(context, db, settings)

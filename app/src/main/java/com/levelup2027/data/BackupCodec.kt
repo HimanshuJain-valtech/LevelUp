@@ -28,6 +28,8 @@ data class BackupData(
     val careerLogs: List<CareerLog> = emptyList(),
     val reviews: List<Review> = emptyList(),
     val badges: List<BadgeEarned> = emptyList(),
+    // Version 3.
+    val blockTicks: List<BlockTick> = emptyList(),
 )
 
 enum class BackupProblem { UNREADABLE, MALFORMED, NEWER_VERSION, BAD_VERSION, DUPLICATE, OUT_OF_RANGE, DANGLING, EMPTY }
@@ -39,7 +41,7 @@ sealed interface BackupResult {
 }
 
 object BackupCodec {
-    const val SCHEMA_VERSION = 2
+    const val SCHEMA_VERSION = 3
 
     private val json = Json { encodeDefaults = true }
 
@@ -153,6 +155,7 @@ object BackupCodec {
             "careerLogs" to data.careerLogs.map { it.id },
             "reviews" to data.reviews.map { it.period to it.start },
             "badges" to data.badges.map { it.badgeId },
+            "blockTicks" to data.blockTicks.map { it.date to it.blockKey },
         )
     }
 

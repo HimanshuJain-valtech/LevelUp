@@ -49,7 +49,7 @@ class BackupTest {
         assertEquals(BackupProblem.MALFORMED, problem("[]"))
         assertEquals(BackupProblem.MALFORMED, problem("{\"schemaVersion\":1}"))
         assertEquals(BackupProblem.BAD_VERSION, problem("{}"))
-        assertEquals(BackupProblem.NEWER_VERSION, problem(good.copy(schemaVersion = 3)))
+        assertEquals(BackupProblem.NEWER_VERSION, problem(good.copy(schemaVersion = 4)))
         assertEquals(BackupProblem.DUPLICATE, problem(good.copy(logs = good.logs + good.logs)))
         assertEquals(BackupProblem.OUT_OF_RANGE, problem(good.copy(settings = AppSettings(dailyCap = -1))))
         assertEquals(BackupProblem.DANGLING, problem(good.copy(plan = good.plan.copy(

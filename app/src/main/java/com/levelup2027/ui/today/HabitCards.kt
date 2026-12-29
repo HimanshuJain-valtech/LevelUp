@@ -32,7 +32,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,11 +83,16 @@ private data class Tile(
 
 /** The habit tiles, with sleep last, and the sheets they open. */
 @Composable
-fun HabitGrid(state: TodayState, onLevel: (HabitRow, Level) -> Unit, onSleep: (Int?, Int?) -> Unit) {
-    var sheetHabit by rememberSaveable { mutableStateOf<String?>(null) }
+fun HabitGrid(
+    state: TodayState,
+    onLevel: (HabitRow, Level) -> Unit,
+    onSleep: (Int?, Int?) -> Unit,
+    openSheet: String?,
+    onSheet: (String?) -> Unit,
+) {
     val tiles = state.rows.map { row ->
-        habitTile(row, !state.isFuture, onLevel) { sheetHabit = row.habit.id }
-    } + sleepTile(state) { sheetHabit = HabitIds.SLEEP }
+        habitTile(row, !state.isFuture, onLevel) { onSheet(row.habit.id) }
+    } + sleepTile(state) { onSheet(HabitIds.SLEEP) }
     val fontScale = LocalDensity.current.fontScale
 
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -99,8 +103,8 @@ fun HabitGrid(state: TodayState, onLevel: (HabitRow, Level) -> Unit, onSleep: (I
         }
     }
 
-    val open = sheetHabit ?: return
-    val close = { sheetHabit = null }
+    val open = openSheet ?: return
+    val close = { onSheet(null) }
     if (open == HabitIds.SLEEP) {
         Sheet(close) { SleepControls(state, onSleep) }
     } else {

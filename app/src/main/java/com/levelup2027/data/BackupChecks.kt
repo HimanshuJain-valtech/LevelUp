@@ -47,6 +47,7 @@ internal object BackupChecks {
             !data.careerLogs.all { date(it.date) && it.minutes in 0..1440 } -> "careerLogs"
             !data.reviews.all { date(it.start) } -> "reviews"
             !data.badges.all { date(it.date) } -> "badges"
+            !data.blockTicks.all { date(it.date) } -> "blockTicks"
             s.proteinMinG !in 0..1000 || s.proteinMaxG !in 0..1000 || s.surplusMinKcal !in 0..5000 ||
                 s.surplusMaxKcal !in 0..5000 || !optionalMoney(s.rewardBudget) -> "settings"
             else -> null

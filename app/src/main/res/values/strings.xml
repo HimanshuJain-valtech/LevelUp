@@ -42,7 +42,7 @@
     <string name="habit">Habit</string>
     <string name="plan">Plan</string>
     <string name="future_no_log">You can log this once the day arrives.</string>
-    <string name="past_read_only">Past plans are read-only. You can still log habits and sleep.</string>
+    <string name="past_read_only">Past plans cannot be edited. You can still tick them off and log habits and sleep.</string>
     <string name="add_block">Add block</string>
     <string name="finished_late">I finished late</string>
     <string name="finish_time">Finish time</string>
@@ -252,7 +252,7 @@
     <string name="quiet_note">Inside quiet hours (22:30 to 06:30): arrives at 06:30.</string>
     <string name="reminder_generic">You have a reminder</string>
     <string name="health_connect">Health Connect</string>
-    <string name="health_rationale">Level Up 2027 can read your runs, distance, sleep and weight from Health Connect to fill in your logs. It never writes there, and the data stays on this phone and in the backup files you save yourself.</string>
+    <string name="health_rationale">Level Up 2027 can read your runs, workouts, distance, steps, sleep and weight from Health Connect to fill in your logs and show your day. It never writes there. Imported runs, sleep and weight stay on this phone and in the backup files you save yourself. Steps and the workout list are only shown, not stored.</string>
     <string name="health_unavailable">Health Connect is not available on this phone. You can enter everything by hand.</string>
     <string name="health_permissions">Allowed: %1$d of %2$d data types</string>
     <string name="health_allow">Allow access</string>
@@ -554,4 +554,30 @@
         <item quantity="one">Streak: %1$d week</item>
         <item quantity="other">Streak: %1$d weeks</item>
     </plurals>
+    <string name="plan_progress">Plan, %1$d of %2$d done</string>
+    <string name="block_done_label">Done: %1$s</string>
+    <string name="activity">Activity</string>
+    <string name="activity_refresh">Refresh</string>
+    <string name="activity_loading">Reading your activity…</string>
+    <string name="activity_failed">Activity could not be read. Try Refresh.</string>
+    <string name="activity_none">No activity synced for this day yet.</string>
+    <string name="activity_no_permission">Allow access in Health Connect to see workouts here.</string>
+    <string name="activity_allow_steps">Allow steps</string>
+    <string name="activity_steps">Steps: %1$d</string>
+    <string name="activity_weight">Weight: %1$s kg</string>
+    <string name="activity_run_progress">%1$s of %2$s km</string>
+    <string name="activity_count_move">Count this as Move</string>
+    <string name="activity_entered">entered by hand</string>
+    <string name="via_strava">via Strava</string>
+    <string name="via_health_connect">via Health Connect</string>
+    <string name="workout_walk">Walk</string>
+    <string name="workout_ride">Ride</string>
+    <string name="workout_yoga">Yoga</string>
+    <string name="workout_other">Workout</string>
+    <string name="strava">Strava</string>
+    <string name="strava_intro">Strava can send activities to Health Connect, and this app then reads them from there.</string>
+    <string name="strava_steps">1. In the Strava app\'s settings, connect Health Connect and allow access.\n2. Record or sync an activity.\n3. Come back and tap Sync now here.</string>
+    <string name="strava_note">Strava says it sends GPS-based activities, so others may not appear. Menu names can differ by version.</string>
+    <string name="open_health_connect">Open Health Connect settings</string>
+    <string name="open_health_connect_failed">Could not open it. Look for Health Connect in your phone settings.</string>
 </resources>

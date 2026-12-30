@@ -2,6 +2,7 @@ package com.levelup2027.data
 
 import com.levelup2027.domain.AppSettings
 import com.levelup2027.domain.Category
+import com.levelup2027.domain.FocusGoal
 import com.levelup2027.domain.HabitStatus
 import com.levelup2027.domain.Level
 import kotlinx.serialization.decodeFromString
@@ -41,6 +42,25 @@ class BackupTest {
         assertNull(settings.celebratedLevel)
         assertNull(settings.celebratedBadges)
         assertNull(settings.celebratedDay)
+        assertNull(settings.healthImportFromMs)
+        assertNull(settings.focusWeek)
+        assertNull(settings.focusMonth)
+    }
+
+    @Test
+    fun resetTimeAndFocusGoalsAreKeptAndChecked() {
+        val settings = AppSettings(
+            healthImportFromMs = 5,
+            focusWeek = FocusGoal(100, text = "Sleep early", done = true),
+            focusMonth = FocusGoal(100, challengeId = "gone"),
+        )
+        val data = good.copy(settings = settings)
+        assertEquals(BackupResult.Ok(data), BackupCodec.decode(BackupCodec.encode(data)))
+        listOf(
+            settings.copy(healthImportFromMs = -1),
+            settings.copy(focusWeek = FocusGoal(-1, text = "x")),
+            settings.copy(focusMonth = FocusGoal(100, text = "x".repeat(201))),
+        ).forEach { assertEquals(BackupProblem.OUT_OF_RANGE, problem(good.copy(settings = it))) }
     }
 
     @Test

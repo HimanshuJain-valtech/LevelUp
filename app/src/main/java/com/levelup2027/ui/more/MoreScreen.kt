@@ -55,6 +55,7 @@ private enum class MorePage(val title: Int, val group: MoreGroup?, val icon: Int
     HEALTH(R.string.health_connect, MoreGroup.APP, R.drawable.ic_heart),
     COACH(R.string.coach_setup, MoreGroup.APP, R.drawable.ic_sparkle),
     BACKUP(R.string.backup, MoreGroup.APP, R.drawable.ic_download),
+    WIDGET(R.string.widget_title, MoreGroup.APP, R.drawable.ic_phone),
 }
 
 @Composable
@@ -111,6 +112,7 @@ fun MoreScreen(container: AppContainer, snackbar: SnackbarHostState) {
             MorePage.HEALTH -> HealthPage(container, state)
             MorePage.BACKUP -> BackupPage(state, viewModel)
             MorePage.COACH -> CoachSetup(container)
+            MorePage.WIDGET -> WidgetPage()
             MorePage.CHORES -> life?.let { ChoresPage(it, lifeViewModel) }
             MorePage.MEALS -> life?.let { MealsPage(it, lifeViewModel) }
             MorePage.CAREER -> life?.let { CareerPage(it, lifeViewModel) }

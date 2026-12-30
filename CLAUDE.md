@@ -42,4 +42,7 @@ Personal Android app (Kotlin, Compose, Material 3). One `app` module, package `c
 - Icons are our own 24dp stroke vectors, tinted by `Icon`. No emoji, fonts or icon libraries.
 - Colour is never the only signal; targets 48dp+; no movement or confetti when `motionEnabled()` is false.
 - `themeMode` is applied by `MainActivity` through `UiModeManager`; the theme follows the system configuration.
+- Highlighted week/month goals are settings (`domain/FocusGoal`), not a table.
+- Reset (`data/ResetManager`): under `HealthImporter.whileIdle`, settings first, then `clearAllTables`, files, seed.
+- Widget (`widget/`, data in `domain/WidgetSummary`): RemoteViews only allows basic layouts, TextView, ImageView and ProgressBar (no View or Space); keep `values-night/colors.xml` in step.
 - Celebrations: rules in `domain/CelebrationRules`, one app-level host. Marks are saved before the dialog and only move forward.

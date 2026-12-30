@@ -80,6 +80,10 @@ class BackupManager(
 
     fun hasSafetyCopy(): Boolean = safetyFile.exists()
 
+    suspend fun deleteSafetyCopy(): Unit = withContext(Dispatchers.IO) {
+        if (safetyFile.exists() && !safetyFile.delete()) throw IOException("safety copy not deleted")
+    }
+
     /** The data as it was before the last restore. */
     suspend fun readSafetyCopy(): BackupResult = withContext(Dispatchers.IO) {
         try {

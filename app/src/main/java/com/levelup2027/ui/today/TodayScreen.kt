@@ -33,6 +33,7 @@ import com.levelup2027.domain.XpEngine
 import com.levelup2027.ui.BlockEditorSheet
 import com.levelup2027.ui.ButtonRow
 import com.levelup2027.ui.DropdownPicker
+import com.levelup2027.ui.FocusCard
 import com.levelup2027.ui.GameOutlinedButton
 import com.levelup2027.ui.MessageEffect
 import com.levelup2027.ui.NewBlock
@@ -75,6 +76,7 @@ fun TodayScreen(container: AppContainer, snackbar: SnackbarHostState) {
 
     ScreenColumn {
         DayHeader(state, viewModel)
+        life?.takeIf { state.date == state.today }?.let { FocusCard(it, lifeViewModel) }
         StatPills(state)
         TodayHero(state)
 

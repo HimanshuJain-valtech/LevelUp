@@ -67,6 +67,8 @@ fun BackupPage(state: MoreState, viewModel: MoreViewModel) {
         GameOutlinedButton(onClick = viewModel::readSafetyCopy) { Text(stringResource(R.string.before_restore)) }
     }
 
+    ResetCard(viewModel) { export.launch("levelup-backup-${LocalDate.now()}.json") }
+
     when (val result = preview) {
         null -> Unit
         is BackupResult.Ok -> {

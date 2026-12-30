@@ -28,6 +28,10 @@ class CoachService(private val vault: KeyVault) {
 
     suspend fun deleteKey(id: CoachProviderId) = withContext(Dispatchers.IO) { vault.delete(id) }
 
+    suspend fun deleteAllKeys(): Unit = withContext(Dispatchers.IO) {
+        CoachProviderId.entries.forEach { vault.delete(it) }
+    }
+
     suspend fun complete(id: CoachProviderId, model: String, system: String, user: String): CoachResponse {
         if (model.isBlank()) throw CoachException(CoachError.NO_MODEL)
         return run(id) { key -> provider(id).complete(key, model, system, user) }

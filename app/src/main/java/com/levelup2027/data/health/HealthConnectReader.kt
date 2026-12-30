@@ -56,11 +56,13 @@ class HealthConnectReader(private val context: Context) {
 
     suspend fun granted(): Set<String> = client().permissionController.getGrantedPermissions()
 
-    /** Reads only the types that are allowed. */
-    suspend fun read(from: Instant, to: Instant, granted: Set<String>): HealthData {
+    /** Reads only the types that are allowed. Records that start before [notBefore] are left out. */
+    suspend fun read(from: Instant, to: Instant, granted: Set<String>, notBefore: Instant?): HealthData {
         val client = client()
         val range = TimeRangeFilter.between(from, to)
         fun allowed(type: KClass<out Record>) = HealthPermission.getReadPermission(type) in granted
+        // A read also returns records that only overlap the start of the range.
+        fun wanted(start: Instant) = notBefore == null || !start.isBefore(notBefore)
 
         val runs = if (allowed(ExerciseSessionRecord::class) && allowed(DistanceRecord::class)) {
             readAll(client, ExerciseSessionRecord::class, range)
@@ -68,6 +70,7 @@ class HealthConnectReader(private val context: Context) {
                     it.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_RUNNING ||
                         it.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL
                 }
+                .filter { wanted(it.startTime) }
                 .map { session ->
                     val distance = client.aggregate(
                         AggregateRequest(
@@ -91,7 +94,7 @@ class HealthConnectReader(private val context: Context) {
         }
 
         val sleep = if (allowed(SleepSessionRecord::class)) {
-            readAll(client, SleepSessionRecord::class, range).map {
+            readAll(client, SleepSessionRecord::class, range).filter { wanted(it.startTime) }.map {
                 val bed = local(it.startTime, it.startZoneOffset)
                 val wake = local(it.endTime, it.endZoneOffset)
                 ImportedSleep(
@@ -107,7 +110,7 @@ class HealthConnectReader(private val context: Context) {
         }
 
         val weights = if (allowed(WeightRecord::class)) {
-            readAll(client, WeightRecord::class, range).map {
+            readAll(client, WeightRecord::class, range).filter { wanted(it.time) }.map {
                 ImportedWeight(
                     externalId = it.metadata.id,
                     date = local(it.time, it.zoneOffset).toLocalDate().toEpochDay(),

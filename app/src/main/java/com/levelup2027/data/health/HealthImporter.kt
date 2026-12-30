@@ -6,7 +6,6 @@ import com.levelup2027.data.LogRepository
 import com.levelup2027.data.SettingsStore
 import com.levelup2027.domain.HealthMerge
 import com.levelup2027.domain.ImportWindow
-import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
@@ -57,14 +56,19 @@ class HealthImporter(
         }
     }
 
+    /** Runs [block] while no import is running, and holds back new ones until it ends. */
+    suspend fun <T> whileIdle(block: suspend () -> T): T = mutex.withLock { block() }
+
     private suspend fun runImport(): SyncResult {
         if (!reader.isAvailable()) return SyncResult.Unavailable
         val granted = reader.granted().intersect(reader.permissions)
         if (granted.isEmpty()) return SyncResult.NoPermission
         val now = Instant.now()
         val current = settings.current()
-        val days = ImportWindow.days(current.lastHealthSyncAt, now.toEpochMilli())
-        val data = reader.read(now.minus(Duration.ofDays(days)), now, granted)
+        val nowMs = now.toEpochMilli()
+        val from = ImportWindow.start(current.lastHealthSyncAt, nowMs, current.healthImportFromMs)
+        val cutoff = ImportWindow.resetCutoff(current.lastHealthSyncAt, nowMs, current.healthImportFromMs)
+        val data = reader.read(Instant.ofEpochMilli(from), now, granted, cutoff?.let { Instant.ofEpochMilli(it) })
 
         val result = db.withTransaction {
             val train = db.trainDao()

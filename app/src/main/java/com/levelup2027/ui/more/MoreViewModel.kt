@@ -50,6 +50,14 @@ class MoreViewModel(private val container: AppContainer) : ViewModel() {
     private val safety = MutableStateFlow(container.backup.hasSafetyCopy())
     val hasSafetyCopy: StateFlow<Boolean> = safety.asStateFlow()
 
+    private val resetRunning = MutableStateFlow(false)
+    val resetting: StateFlow<Boolean> = resetRunning.asStateFlow()
+
+    private val restartChannel = Channel<Unit>(Channel.CONFLATED)
+
+    /** Sent once after a reset: the screen then starts the app afresh. */
+    val restart = restartChannel.receiveAsFlow()
+
     val state: StateFlow<MoreState?> = combine(plans.plan, container.settings.flow) { plan, settings ->
         val today = AppDay.today(LocalDateTime.now(), settings.rolloverMin)
         // The newest rule, even if it only starts next Monday.
@@ -156,6 +164,19 @@ class MoreViewModel(private val container: AppContainer) : ViewModel() {
             val done = container.backup.restore(data)
             safety.value = container.backup.hasSafetyCopy()
             done
+        }
+    }
+
+    fun reset() {
+        if (resetRunning.value) return
+        resetRunning.value = true
+        viewModelScope.launch {
+            if (container.reset.resetAll()) {
+                restartChannel.send(Unit)
+            } else {
+                resetRunning.value = false
+                messageChannel.send(UiMessage.FAILED)
+            }
         }
     }
 

@@ -37,6 +37,11 @@ data class AppSettings(
     val celebratedLevel: Int? = null,
     val celebratedBadges: Set<String>? = null,
     val celebratedDay: Long? = null,
+    /** Records from before the last reset are not imported again. */
+    val healthImportFromMs: Long? = null,
+    // Highlighted on Today.
+    val focusWeek: FocusGoal? = null,
+    val focusMonth: FocusGoal? = null,
 )
 
 object BackupReminder {

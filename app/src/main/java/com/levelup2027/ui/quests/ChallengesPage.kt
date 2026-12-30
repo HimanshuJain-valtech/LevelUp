@@ -14,6 +14,8 @@ import com.levelup2027.data.Challenge
 import com.levelup2027.domain.ChallengeMetric
 import com.levelup2027.domain.ChallengeProgress
 import com.levelup2027.domain.ConsistencyStats
+import com.levelup2027.domain.FocusGoal
+import com.levelup2027.domain.FocusGoals
 import com.levelup2027.domain.Period
 import com.levelup2027.ui.ButtonRow
 import com.levelup2027.ui.ChipRow
@@ -93,6 +95,21 @@ fun ChallengesPage(state: LifeState, viewModel: LifeViewModel) {
                         viewModel.planEdit { it.saveChallenge(challenge.copy(archived = !challenge.archived)) }
                     }) {
                         Text(stringResource(if (challenge.archived) R.string.restore else R.string.archive))
+                    }
+                    val offered = FocusGoals.offered(challenge.period, challenges, state.today)
+                    if (offered.any { it.id == challenge.id }) {
+                        val goal = FocusGoals.goal(state.settings, challenge.period)
+                        val highlighted = goal?.challengeId == challenge.id && goal.start == challenge.start
+                        TextButton(onClick = {
+                            val next = if (highlighted) null else FocusGoal(challenge.start, challenge.id)
+                            viewModel.updateSettings { FocusGoals.set(it, challenge.period, next) }
+                        }) {
+                            Text(
+                                stringResource(
+                                    if (highlighted) R.string.highlight_remove else R.string.highlight_add,
+                                ),
+                            )
+                        }
                     }
                 }
             }

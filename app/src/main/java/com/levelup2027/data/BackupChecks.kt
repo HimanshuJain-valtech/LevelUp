@@ -1,5 +1,8 @@
 package com.levelup2027.data
 
+import com.levelup2027.domain.FocusGoal
+import com.levelup2027.domain.FocusGoals
+
 /**
  * Range and reference checks for the version 2 tables. They must accept everything the app
  * itself can write: a rejected own backup would be lost data. Log rows are allowed to point
@@ -49,7 +52,9 @@ internal object BackupChecks {
             !data.badges.all { date(it.date) } -> "badges"
             !data.blockTicks.all { date(it.date) } -> "blockTicks"
             s.proteinMinG !in 0..1000 || s.proteinMaxG !in 0..1000 || s.surplusMinKcal !in 0..5000 ||
-                s.surplusMaxKcal !in 0..5000 || !optionalMoney(s.rewardBudget) -> "settings"
+                s.surplusMaxKcal !in 0..5000 || !optionalMoney(s.rewardBudget) ||
+                !focus(s.focusWeek) || !focus(s.focusMonth) ||
+                (s.healthImportFromMs != null && s.healthImportFromMs < 0) -> "settings"
             else -> null
         }
     }
@@ -72,6 +77,9 @@ internal object BackupChecks {
     }
 
     private fun date(value: Long) = value in 0L..100_000L
+
+    private fun focus(goal: FocusGoal?) =
+        goal == null || (date(goal.start) && goal.text.length <= FocusGoals.MAX_TEXT)
 
     private fun optionalDate(value: Long?) = value == null || date(value)
 

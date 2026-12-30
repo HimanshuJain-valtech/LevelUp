@@ -23,6 +23,7 @@ class AppContainer(context: Context) {
     val health = HealthImporter(HealthConnectReader(context), db, logs, settings)
     val scheduler = ReminderScheduler(context)
     val coach = CoachService(KeyVault(context))
+    val reset = ResetManager(db, settings, seed, backup, health, coach)
 
     suspend fun reminders(): List<Reminder> = db.lifeDao().allReminders()
 }
